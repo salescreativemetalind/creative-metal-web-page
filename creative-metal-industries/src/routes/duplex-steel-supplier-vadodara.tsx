@@ -87,7 +87,7 @@ export default function DuplexSteelSupplierVadodara() {
         <span>Duplex Steel Supplier Vadodara</span>
       </div>
 
-      <main>
+      <main id="main-content" tabindex="-1">
 
         {/* ══ HERO ══ */}
         <section style={{ background: "linear-gradient(135deg,#fff8f0 0%,#fff 60%)", padding: "4rem 1.5rem 3rem", "border-bottom": "1px solid #e5e7eb" }}>

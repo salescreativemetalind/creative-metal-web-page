@@ -56,7 +56,7 @@ export default function MSChannelIsmcSupplierIndia() {
         <span>MS Channel ISMC Supplier India — IS 808</span>
       </div>
 
-      <main style={{ "max-width": "960px", margin: "0 auto", padding: "3rem 1.5rem" }}>
+      <main id="main-content" tabindex="-1" style={{ "max-width": "960px", margin: "0 auto", padding: "3rem 1.5rem" }}>
         <h1 style={{ "font-size": "clamp(1.8rem,4vw,2.5rem)", "font-weight": "800", color: "#111827", margin: "0 0 1.5rem", "line-height": "1.2" }}>
           MS Channel ISMC Supplier India — IS 808
         </h1>

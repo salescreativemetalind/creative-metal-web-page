@@ -1,4 +1,4 @@
-import { For, JSX } from "solid-js";
+import { For, JSX, createSignal, onCleanup } from "solid-js";
 import { RelatedPages } from "./RelatedPages";
 
 const NAV_LINKS = [
@@ -28,12 +28,58 @@ const HUB_LINKS = [
 ];
 
 export function SiteNav(props: { active?: string }) {
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  let menu: HTMLDivElement | undefined;
+  let opener: HTMLButtonElement | undefined;
+  let previousFocus: HTMLElement | null = null;
+
+  const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function closeMenu(restoreFocus = true) {
+    if (!menuOpen()) return;
+    setMenuOpen(false);
+    document.body.classList.remove("mobile-menu-active");
+    if (restoreFocus) queueMicrotask(() => (previousFocus ?? opener)?.focus());
+  }
+
+  function openMenu() {
+    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setMenuOpen(true);
+    document.body.classList.add("mobile-menu-active");
+    queueMicrotask(() => menu?.querySelector<HTMLElement>(focusableSelector)?.focus());
+  }
+
+  function handleMenuKeyDown(event: KeyboardEvent) {
+    if (!menuOpen()) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMenu();
+      return;
+    }
+    if (event.key !== "Tab" || !menu) return;
+    const focusable = Array.from(menu.querySelectorAll<HTMLElement>(focusableSelector));
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  onCleanup(() => {
+    if (typeof document !== "undefined") document.body.classList.remove("mobile-menu-active");
+  });
+
   return (
     <nav class="nav scrolled" id="site-nav" aria-label="Main navigation">
       <div class="container nav-inner">
         <a href="/" class="nav-logo" aria-label="Creative Metal Industries — Home">
           <img
-            src="/logo_cmi.png"
+            src="/logo-display.webp"
             alt="Creative Metal Industries"
             class="logo-img"
             width="160"
@@ -58,7 +104,15 @@ export function SiteNav(props: { active?: string }) {
             Get a Quote
           </a>
         </div>
-        <button class="hamburger" aria-label="Open menu" id="hamburger-btn">
+        <button
+          ref={opener}
+          class="hamburger"
+          type="button"
+          aria-label={menuOpen() ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen()}
+          aria-controls="mobile-nav"
+          onClick={() => menuOpen() ? closeMenu() : openMenu()}
+        >
           <span/><span/><span/>
         </button>
       </div>
@@ -71,16 +125,25 @@ export function SiteNav(props: { active?: string }) {
           )}</For>
         </div>
       </div>
-      <div class="mobile-menu" id="mobile-nav" role="dialog" aria-label="Navigation menu">
-        <button class="mobile-close" id="mobile-close-btn" aria-label="Close menu">✕</button>
+      <div
+        ref={menu}
+        class={`mobile-menu ${menuOpen() ? "open" : ""}`}
+        id="mobile-nav"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site navigation"
+        aria-hidden={!menuOpen()}
+        onKeyDown={handleMenuKeyDown}
+      >
+        <button class="mobile-close" type="button" aria-label="Close navigation menu" onClick={() => closeMenu()}>✕</button>
         <For each={NAV_LINKS}>{(l) => (
-          <a href={l.href}>{l.label}</a>
+          <a href={l.href} onClick={() => closeMenu(false)}>{l.label}</a>
         )}</For>
         <div style="border-top:1px solid rgba(255,255,255,0.1);margin:0.5rem 0;padding-top:0.5rem" />
         <For each={HUB_LINKS}>{(l) => (
-          <a href={l.href}>{l.label}</a>
+          <a href={l.href} onClick={() => closeMenu(false)}>{l.label}</a>
         )}</For>
-        <a href="/#contact" class="btn btn-primary">Get a Quote</a>
+        <a href="/#contact" class="btn btn-primary" onClick={() => closeMenu(false)}>Get a Quote</a>
       </div>
     </nav>
   );
@@ -95,7 +158,7 @@ export function SiteFooter() {
           <div class="footer-brand">
             <a href="/" class="footer-logo nav-logo">
               <img
-                src="/logo_cmi.png"
+                src="/logo-display.webp"
                 alt="Creative Metal Industries — Vadodara"
                 class="logo-img"
                 width="180"
@@ -215,7 +278,7 @@ export function PageLayout(props: { children: JSX.Element; active?: string; curr
   return (
     <>
       <SiteNav active={props.active} />
-      <main id="main-content" style="padding-top:72px">
+      <main id="main-content" tabindex="-1" style="padding-top:72px">
         {props.breadcrumb && props.breadcrumb.length > 0 && (
           <nav class="breadcrumb-nav" aria-label="Breadcrumb" style="background:#f9fafb;border-bottom:1px solid #e5e7eb;padding:0.6rem 1.5rem;font-size:0.82rem;color:#6b7280">
             <ol style="display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem;list-style:none;margin:0;padding:0;max-width:1200px;margin-left:auto;margin-right:auto">

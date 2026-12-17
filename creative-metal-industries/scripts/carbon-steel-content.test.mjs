@@ -12,10 +12,10 @@ const pages = Object.fromEntries(await Promise.all(Object.entries(routes).map(as
 const page = pages.national;
 
 test("carbon steel page owns the national generic supplier intent", () => {
-  assert.match(page, /<Title>Carbon Steel Pipe Supplier in India \| Seamless &amp; ERW \| CMI<\/Title>/);
-  assert.match(page, /<h1[^>]*>Carbon Steel Pipe Supplier in India — Seamless &amp; ERW<\/h1>/);
+  assert.match(page, /<Title>Carbon Steel Pipe Supplier in India \| Seamless &amp; ERW<\/Title>/);
+  assert.match(page, /<h1[^>]*>Carbon Steel Pipe Supplier in India<\/h1>/);
   assert.equal((page.match(/<h1\b/g) || []).length, 1);
-  assert.match(page, /supplier, dealer and stockist serving industrial buyers across India/);
+  assert.match(page, /handles enquiries for carbon steel seamless, ERW and other welded pipe requirements/);
 });
 
 test("carbon steel page keeps specialist standards on their dedicated routes", () => {
@@ -34,13 +34,13 @@ test("carbon steel page gives procurement fields and order-specific availability
 });
 
 test("verified documentation and service claims retain order scope boundaries", () => {
-  assert.match(page, /EN 10204 3\.1 material test certificates are available for applicable supplied material/);
-  assert.match(page, /specific offered product and order documents meet the applicable requirement/);
+  assert.match(page, /Request an EN 10204 3\.1 certificate if required/);
+  assert.match(page, /Documentation, inspection, certification and source availability require order-specific confirmation/);
   assert.match(page, /does not represent universal IBR approval or CMI certification/);
   assert.match(page, /governing NACE or ISO standard, edition, clause, service conditions, tests and acceptance criteria/);
-  assert.match(page, /Third-party inspection can be arranged against the agreed inspection scope/);
-  assert.match(page, /Cut-to-length service and pipe-spool supply are available/);
-  assert.match(page, /subject to quotation terms and order confirmation/);
+  assert.match(page, /third-party inspection clauses only when specifically applicable/i);
+  assert.doesNotMatch(page, /(?:cut-to-length service and pipe-spool supply|material test certificates) are available|third-party inspection can be arranged/i);
+  assert.match(page, /product availability and commercial terms can be confirmed for the order/);
 });
 
 test("carbon steel page routes enquiries through existing working channels", () => {

@@ -39,7 +39,7 @@ export default function API5lLinePipeSupplierIndia() {
     <nav style={{ background: "#fff", "border-bottom": "1px solid #e5e7eb", padding: "1rem 1.5rem", display: "flex", "align-items": "center", gap: "1rem", "flex-wrap": "wrap" }}><a href="/"><img src="/logo_cmi.png" alt="Creative Metal Industries" width="140" height="71" /></a><div style={{ flex: 1 }} /><a href="/#contact" style={{ background: "#E8821A", color: "#fff", padding: "0.5rem 1rem", "border-radius": "6px", "font-weight": "700", "text-decoration": "none" }}>Request Quote</a></nav>
     <div style={{ background: "#f9fafb", padding: "0.6rem 1.5rem", "font-size": "0.82rem", color: "#6b7280" }}><a href="/" style={{ color: "#E8821A" }}>Home</a> › <a href="/carbon-steel-pipe-supplier-india" style={{ color: "#E8821A" }}>Carbon Steel Pipe</a> › API 5L Line Pipe</div>
 
-    <main style={{ "max-width": "960px", margin: "0 auto", padding: "3rem 1.5rem" }}>
+    <main id="main-content" tabindex="-1" style={{ "max-width": "960px", margin: "0 auto", padding: "3rem 1.5rem" }}>
       <header style={{ "text-align": "center", "max-width": "780px", margin: "0 auto" }}><h1 style={{ "font-size": "clamp(1.8rem,4vw,2.6rem)", "line-height": "1.2", color: "#111827" }}>API 5L Line Pipe Supplier in India</h1><p style={{ color: "#374151", "line-height": "1.8" }}>Creative Metal Industries handles API 5L seamless and welded line pipe enquiries for pipeline procurement in India. Send the applicable edition, PSL, grade, manufacturing process, dimensions, quantity, service conditions and project clauses so source, current availability, documentation and delivery terms can be confirmed per quotation.</p></header>
 
       <h2 style={heading}>API 5L Procurement Scope</h2>

@@ -1,5 +1,6 @@
 import { MetaProvider, Title, Meta, Link } from "@solidjs/meta";
-import { Router } from "@solidjs/router";
+import { SocialImage } from "./components/SocialImage";
+import { Router, useLocation } from "@solidjs/router";
 import { FileRoutes } from "@solidjs/start/router";
 import { onCleanup, onMount, Suspense } from "solid-js";
 import { installContactIntentTracking } from "./lib/enquiry-tracking";
@@ -64,13 +65,9 @@ export default function App() {
               omitted: X falls back to og:title / og:description, which are
               page-specific and therefore more accurate. */}
           <Meta property="og:site_name"   content="Creative Metal Industries" />
-          <Meta property="og:image"       content="https://www.creativemetalind.com/og-image.jpg" />
-          <Meta property="og:image:width"  content="1200" />
-          <Meta property="og:image:height" content="630" />
-          <Meta property="og:image:alt"   content="Creative Metal Industries logo" />
+          <SocialImage pathname={useLocation().pathname} />
           <Meta property="og:locale"      content="en_IN" />
           <Meta name="twitter:card"        content="summary_large_image" />
-          <Meta name="twitter:image"       content="https://www.creativemetalind.com/og-image.jpg" />
 
           {/* ── JSON-LD WebSite schema ──────────────────────────────────────
               No potentialAction/SearchAction: it previously pointed at

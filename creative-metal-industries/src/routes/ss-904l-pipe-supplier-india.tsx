@@ -52,7 +52,7 @@ export default function Ss904lPipeSupplierIndia() {
         <span>SS 904L Pipe Supplier India</span>
       </div>
 
-      <main style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
+      <main id="main-content" tabindex="-1" style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
         <div style={{"margin-bottom":"2.5rem","text-align":"center"}}>
           <h1 style={{"font-size":"clamp(1.8rem,4vw,2.6rem)","font-weight":"800",color:"#111827",margin:"0 0 1rem","line-height":"1.2"}}>
             SS 904L Pipe Supplier in India — Super Austenitic Acid Resistant

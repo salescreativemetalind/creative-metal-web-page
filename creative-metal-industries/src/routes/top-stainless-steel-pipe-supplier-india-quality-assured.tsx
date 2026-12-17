@@ -40,7 +40,7 @@ export default function StainlessSteelPipeSupplierIndia() {
       <script type="application/ld+json" innerHTML={BREADCRUMB_SCHEMA} />
       <script type="application/ld+json" innerHTML={FAQ_SCHEMA} />
       <SiteNav />
-      <main class="ss-guide">
+      <main id="main-content" tabindex="-1" class="ss-guide">
         <div class="ss-breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span>Stainless Steel Pipe Buying Guide</span></div>
         <header class="ss-hero">
           <span class="ss-eyebrow">Stainless steel sourcing guide</span>

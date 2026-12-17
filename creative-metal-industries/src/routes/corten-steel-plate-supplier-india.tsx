@@ -141,7 +141,7 @@ export default function CortenSteelPlateSupplierIndia() {
         <span>Corten Steel Plate</span>
       </div>
 
-      <main style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
+      <main id="main-content" tabindex="-1" style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
         <h1 style={{"font-size":"clamp(1.8rem,4vw,2.6rem)","font-weight":"800",color:"#111827",margin:"0 0 1.25rem","line-height":"1.2"}}>
           Corten Steel Plate Supplier in India
         </h1>

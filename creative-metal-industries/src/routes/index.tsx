@@ -20,7 +20,7 @@ const hideOnError = (e: Event) => {
 
 // ─── Hero slideshow — local /img/ files, split layout ────────────────────────
 const SLIDESHOW = [
-  { img: IH("cs_seamless_pipe.png"),     caption: "Carbon Steel Seamless Pipes",grade: "API 5L Gr.B, ASTM A106 Gr.B/C",                              spec: "ASTM A106/A53 · specify required documentation" },
+  { img: I("cs_seamless_pipe.webp"),     caption: "Carbon Steel Seamless Pipes",grade: "API 5L Gr.B, ASTM A106 Gr.B/C",                              spec: "ASTM A106/A53 · specify required documentation" },
   { img: IH("alloy_steel_pipe.jpeg"),     caption: "Alloy Steel Pipes",          grade: "P-5, P-9, P-11, P-12, P-22, P-91, P-92",                    spec: "ASTM A335 · High-Temp Service · Sumitomo, Vallourec, ISMT" },
   { img: IH("erw_pipe.jpeg"),             caption: "ERW Pipes",                  grade: "IS 1239 / IS 3589 / API 5L",                                 spec: "15NB–600NB · Light/Medium/Heavy · APL Apollo, Tata, JSW" },
   { img: IH("ss_tubes.jpeg"),             caption: "SS Tubes",                   grade: "TP 304, 316L, 321, 347, Duplex 2205",                        spec: "ASTM A213/A249/A269/A270 · Heat Exchanger & Instrumentation" },
@@ -280,7 +280,7 @@ function Nav() {
         <div class="container nav-inner">
           <a href="/" class="nav-logo" aria-label="Creative Metal Industries — Home">
             <img
-              src="/logo_cmi.png"
+              src="/logo-display.webp"
               alt="Creative Metal Industries"
               class="logo-img"
               width="160"
@@ -429,9 +429,28 @@ function getWhyBuyContent(productName: string): string {
 // ─── Products — Slideshow + tabbed categories ────────────────────────────────
 function ProductsSection() {
   const [slide, setSlide] = createSignal(0);
+  let slideshow!: HTMLDivElement;
   onMount(() => {
-    const t = setInterval(() => setSlide(s => (s + 1) % SLIDESHOW.length), 3500);
-    onCleanup(() => clearInterval(t));
+    if (!("IntersectionObserver" in window)) return; // Manual controls remain available.
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let inView = false;
+    const syncRotation = () => {
+      clearInterval(timer);
+      if (inView && !document.hidden) {
+        timer = setInterval(() => setSlide(s => (s + 1) % SLIDESHOW.length), 3500);
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncRotation();
+    });
+    observer.observe(slideshow);
+    document.addEventListener("visibilitychange", syncRotation);
+    onCleanup(() => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncRotation);
+      clearInterval(timer);
+    });
   });
   const [activeTab, setActiveTab] = createSignal("pipes-tubes");
   const [selected, setSelected] = createSignal<null | typeof PRODUCT_CATEGORIES[0]["items"][0]>(null);
@@ -544,7 +563,7 @@ function ProductsSection() {
     <section class="products-section" id="products" aria-label="Product range">
 
       {/* ── Split-layout hero slideshow ── */}
-      <div class="hero-split-slide" role="region" aria-label="Product slideshow">
+      <div ref={slideshow} class="hero-split-slide" role="region" aria-label="Product slideshow">
 
         {/* Left: info panel */}
         <div class="hss-info">
@@ -569,16 +588,16 @@ function ProductsSection() {
 
         {/* Right: image panel */}
         <div class="hss-img-wrap">
-          <For each={SLIDESHOW}>{(s, i) => (
+          <Show when={cur()} keyed>{s => (
             <img
               src={s.img}
               alt={s.caption}
-              loading={i() === 0 ? "eager" : "lazy"}
+              loading="lazy"
               decoding="async"
               onError={hideOnError}
-              class={`hss-img ${slide() === i() ? "active" : ""}`}
+              class="hss-img active"
             />
-          )}</For>
+          )}</Show>
           {/* Dot navigation */}
           <div class="hss-dots" role="tablist" aria-label="Slide navigation">
             <For each={SLIDESHOW}>{(_, i) => (
@@ -1412,7 +1431,7 @@ function Footer() {
           <div class="footer-brand">
             <a href="/" class="footer-logo nav-logo">
               <img
-                src="/logo_cmi.png"
+                src="/logo-display.webp"
                 alt="Creative Metal Industries — Vadodara"
                 class="logo-img"
                 width="180"
@@ -1565,7 +1584,7 @@ function VadodaraSupplierSection() {
         </div>
 
         {/* ── Two-column content ── */}
-        <div style={{ display: "grid", "grid-template-columns": "repeat(auto-fit,minmax(300px,1fr))", gap: "2.5rem", "margin-bottom": "3rem" }}>
+        <div style={{ display: "grid", "grid-template-columns": "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: "2.5rem", "margin-bottom": "3rem" }}>
 
           {/* Left — why us */}
           <div>
@@ -1674,7 +1693,7 @@ export default function Home() {
       <script type="application/ld+json" innerHTML={FAQ_SCHEMA} />
       <script type="application/ld+json" innerHTML={JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.creativemetalind.com/"}]})} />
       <Nav />
-      <main id="main-content">
+      <main id="main-content" tabindex="-1">
         <Hero />
         <Ticker />
         <ProductsSection />

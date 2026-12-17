@@ -126,6 +126,7 @@ export default function HastelloyPipeSupplierIndia() {
         </div>
       </section>
 
+      <main id="main-content" tabindex="-1">
       {/* Hero Section */}
       <section style="background:linear-gradient(135deg,#111827 0%,#1f2937 100%);padding:70px 0;text-align:center">
         <div style="max-width:900px;margin:0 auto;padding:0 20px">
@@ -332,6 +333,8 @@ Alloy C-276 (UNS N10276) and Alloy C-22 (UNS N06022) are nickel-chromium-molybde
       </section>
 
       <RelatedPages currentPath="/hastelloy-pipe-supplier-india" />
+
+      </main>
 
       {/* Footer */}
       <footer style="background:#111827;color:#9ca3af;padding:40px 20px;text-align:center;font-size:14px">

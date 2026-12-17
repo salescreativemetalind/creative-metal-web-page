@@ -1,273 +1,96 @@
-/**
- * /ss-304-316l-pipe-supplier-india
- *
- * PRIMARY OWNER of the SS 304 / 316L grade cluster (commercial + grade-property intent).
- * Validated target cluster (SEO-MATERIAL-KEYWORD-IMPLEMENTATION.md §5, Priority A1):
- *   commercial  — "ss 304 pipe supplier", "316l pipe supplier", "astm a312"
- *   properties  — "ss304 properties", "304 stainless steel composition", "ss304 density",
- *                 "316l properties", "304 ss temperature rating", "ss 304 yield strength"
- *   comparison  — "304 vs 316l", "304 vs 304l difference", "316 vs 316l"
- *
- * OWNERSHIP BOUNDARIES (avoid overlap with sibling pages):
- *   - "304 vs 321" / SS 321 grade intent  -> /ss-321-pipe-supplier-india
- *   - generic SS seamless / A312 range    -> /ss-seamless-pipe-supplier-india
- *   - SS sheet & plate forms + finishes   -> /ss-sheet-supplier-vadodara
- *   This page owns 304 / 304L / 316 / 316L in PIPE form.
- *
- * Grade identifiers below support procurement routing without presenting unsourced
- * property figures or company-specific capability, certification, stock or price claims.
- */
+
 import { Title, Meta, Link } from "@solidjs/meta";
-import { RelatedPages } from "../components/RelatedPages";
+import { For, Show, createSignal } from "solid-js";
+import { PageLayout } from "../components/Layout";
+import { PIPE_GRADE_DENSITIES, PipeGrade, calculateStainlessPipeWeight } from "../lib/stainless-pipe-weight";
 
-const COMPARE: string[][] = [
-  ["UNS designation", "S30400", "S30403", "S31600", "S31603"],
-  ["Pipe grade designation", "TP304", "TP304L", "TP316", "TP316L"],
-  ["Low-carbon suffix", "No", "Yes — L designation", "No", "Yes — L designation"],
-  ["Procurement instruction", "Specify TP304 exactly", "Do not substitute TP304", "Specify TP316 exactly", "Do not substitute TP316"],
-];
+const canonical = "https://www.creativemetalind.com/ss-304-316l-pipe-supplier-india";
+const title = "SS 304 & 316L Pipe Supplier in India | ASTM A312";
+const description = "Creative Metal Industries supplies SS 304, 304L, 316 and 316L pipes in India. Enquire for ASTM A312 seamless and welded pipes, sizes and pricing.";
 
-const SPECS: string[][] = [
-  ["Exact material", "State TP304, TP304L, TP316 or TP316L and the corresponding UNS designation where required"],
-  ["Product form", "Specify seamless or welded pipe; do not use tube terminology for a pipe requirement"],
-  ["Product standard", "State ASTM A312 / ASME SA-312 edition or the complete governing project specification"],
-  ["Dimensions", "Provide NPS/NB or outside diameter, schedule or wall thickness, tolerances and length"],
-  ["Ends and finish", "State end preparation and surface-finish requirements from the purchase specification"],
-  ["Fabrication condition", "Describe welding or fabrication requirements relevant to the specified grade"],
-  ["Service data", "Provide process medium and design temperature for review by the buyer's responsible engineer"],
-  ["Testing / documents", "List certificate, test and inspection clauses exactly as required by the order"],
-  ["Substitutions", "State that no alternate grade or product form is permitted without buyer approval when applicable"],
+const GRADES = [
+  ["TP304", "UNS S30400", "Standard-carbon 304 pipe grade. Confirm the product-standard edition, construction, service and fabrication requirements."],
+  ["TP304L", "UNS S30403", "Low-carbon 304 pipe grade used where the specified fabrication and sensitization controls call for it."],
+  ["TP316", "UNS S31600", "Molybdenum-bearing pipe grade that may improve pitting resistance in some environments; suitability remains service-specific."],
+  ["TP316L", "UNS S31603", "Low-carbon, molybdenum-bearing pipe grade. It is not universally suitable for seawater, chlorides, acids or hygienic service."],
 ];
 
 const FAQS = [
-  {
-    q: "What is the difference between SS 304 and SS 316L pipe?",
-    a: "SS 316L contains molybdenum, which SS 304 does not, and is often considered where improved resistance to pitting in chloride-containing environments is needed. Actual performance depends on concentration, temperature, design and other service conditions. SS 304 is commonly specified for general-purpose applications; SS 316L may be selected for more demanding corrosion conditions. The L suffix indicates lower carbon compared with the corresponding standard grade. Confirm material selection against the project specification and operating environment.",
-  },
-  {
-    q: "What is the difference between 304 and 304L stainless steel?",
-    a: "304 and 304L are separate grade designations; the L suffix identifies the low-carbon variant. The purchase specification, fabrication route and engineering requirements should determine which designation is ordered. Do not substitute 304 for 304L, or the reverse, without buyer approval.",
-  },
-  {
-    q: "How should SS 304 or SS 316L be identified in an RFQ?",
-    a: "State the exact TP and UNS designation required by the governing pipe specification, together with seamless or welded form, dimensions and project clauses. Review order-specific material documentation rather than relying on general web-page property values.",
-  },
-  {
-    q: "What pipe sizes and schedules can I enquire about for SS 304/316L?",
-    a: "State the required NPS/NB or outside diameter, schedule or wall thickness, applicable tolerances, length and end finish. The quotation must confirm whether the exact dimensional requirement can be offered; this page does not publish a guaranteed size or schedule range.",
-  },
-  {
-    q: "Can I request IBR, MTC or NACE documentation for SS 304/316L pipe?",
-    a: "Include required documentation in your enquiry, such as MTC, IBR or NACE requirements. The team must confirm which documents apply to the requested grade, product and order; this page does not guarantee that every product is supplied with each document.",
-  },
-  {
-    q: "How can I request a quotation for SS 304 or SS 316L pipe?",
-    a: "Share the grade, seamless or welded type, applicable standard, nominal size, schedule or wall thickness, length, quantity, required documents and delivery location. Availability and order terms can then be confirmed for your requirement.",
-  },
+  { q: "What is the difference between SS 304 and SS 316L pipe?", a: "TP316L is a low-carbon, molybdenum-bearing grade, while TP304 is not molybdenum-bearing. Molybdenum can improve resistance to pitting in some environments, but neither grade should be selected without reviewing the medium, chloride level, temperature, fabrication and design requirements." },
+  { q: "What do the L grades mean?", a: "TP304L and TP316L are separate low-carbon grade designations. Lower carbon can reduce sensitization risk associated with some thermal cycles and welding, but it does not guarantee immunity from intergranular or other forms of corrosion." },
+  { q: "What is dual-certified 304/304L or 316/316L pipe?", a: "Dual certification means the specific material and its test documentation demonstrate compliance with the stated requirements for both named grades under the applicable specification and edition. It is not automatic equivalence and must be verified from the order-specific certificate and purchase requirements." },
+  { q: "Does pipe schedule determine pressure capacity?", a: "No. Schedule identifies a dimensional wall-thickness series for an NPS. Allowable pressure requires engineering calculation using the governing design code, grade, actual dimensions and tolerances, temperature, allowances, joints and service conditions." },
+  { q: "Is ASTM A213 the same as ASTM A312?", a: "No. ASTM A312 covers applicable austenitic stainless steel pipe, while ASTM A213 covers applicable seamless ferritic and austenitic alloy-steel boiler, superheater and heat-exchanger tubes. State the required product form and specification rather than treating pipe and tube standards as interchangeable." },
+  { q: "How do I request an SS 304 or 316L pipe quotation?", a: "Send the exact grade, specification and edition, seamless or welded route, NPS/NB or OD, schedule or wall thickness, length, quantity, ends, documentation, inspection and delivery destination. The quotation must confirm the offered scope and current availability." },
 ];
 
-const SCHEMA = JSON.stringify({
+const structuredData = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://www.creativemetalind.com" },
-        { "@type": "ListItem", position: 2, name: "Stainless Steel", item: "https://www.creativemetalind.com/stainless-steel-supplier-vadodara" },
-        { "@type": "ListItem", position: 3, name: "SS 304 & 316L Pipe Supplier India", item: "https://www.creativemetalind.com/ss-304-316l-pipe-supplier-india" },
-      ],
-    },
-    {
-      "@type": "WebPage",
-      "@id": "https://www.creativemetalind.com/ss-304-316l-pipe-supplier-india",
-      url: "https://www.creativemetalind.com/ss-304-316l-pipe-supplier-india",
-      name: "SS 304 & 316L Pipe Supplier India — Creative Metal Industries",
-      description: "Procurement guidance for SS 304, 304L, 316 and 316L pipe enquiries, including grade identity, ASTM A312 requirements, dimensions and documentation.",
-      isPartOf: { "@id": "https://www.creativemetalind.com/#website" },
-      about: { "@id": "https://www.creativemetalind.com/#organization" },
-      primaryImageOfPage: "https://www.creativemetalind.com/img/ss_seamless_pipes.jpeg",
-    },
+    { "@type": "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": "https://www.creativemetalind.com/#website" }, about: { "@id": "https://www.creativemetalind.com/#organization" }, breadcrumb: { "@id": `${canonical}#breadcrumb` }, primaryImageOfPage: "https://www.creativemetalind.com/img/ss_seamless_pipes.jpeg" },
+    { "@type": "BreadcrumbList", "@id": `${canonical}#breadcrumb`, itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.creativemetalind.com/" },
+      { "@type": "ListItem", position: 2, name: "SS 304 & 316L Pipe Supplier in India", item: canonical },
+    ] },
+    { "@type": "FAQPage", "@id": `${canonical}#faq`, mainEntity: FAQS.map((faq) => ({ "@type": "Question", name: faq.q, acceptedAnswer: { "@type": "Answer", text: faq.a } })) },
   ],
 });
 
-const FAQ_SCHEMA = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-});
-
-const H2 = {
-  "font-size": "1.4rem",
-  "font-weight": "700",
-  color: "#111827",
-  margin: "2.5rem 0 1rem",
-  "border-bottom": "2px solid #E8821A",
-  "padding-bottom": "0.5rem",
-} as const;
+function PipeWeightCalculator() {
+  const [grade, setGrade] = createSignal<PipeGrade>("304");
+  const [od, setOd] = createSignal("60.33");
+  const [wall, setWall] = createSignal("3.91");
+  const [length, setLength] = createSignal("6");
+  const [quantity, setQuantity] = createSignal("10");
+  const [rate, setRate] = createSignal("");
+  const result = () => calculateStainlessPipeWeight(grade(), Number(od()), Number(wall()), Number(length()), Number(quantity()), rate() === "" ? undefined : Number(rate()));
+  return <div class="gp-calculator">
+    <div class="gp-fields">
+      <label>Grade<select value={grade()} onInput={(e) => setGrade(e.currentTarget.value as PipeGrade)}><For each={Object.keys(PIPE_GRADE_DENSITIES) as PipeGrade[]}>{(item) => <option value={item}>SS {item}</option>}</For></select></label>
+      <label>Outside diameter (mm)<input type="number" min="0.01" step="any" value={od()} onInput={(e) => setOd(e.currentTarget.value)} /></label>
+      <label>Wall thickness (mm)<input type="number" min="0.01" step="any" value={wall()} onInput={(e) => setWall(e.currentTarget.value)} /></label>
+      <label>Length (m)<input type="number" min="0.01" step="any" value={length()} onInput={(e) => setLength(e.currentTarget.value)} /></label>
+      <label>Quantity<input type="number" min="1" step="1" value={quantity()} onInput={(e) => setQuantity(e.currentTarget.value)} /></label>
+      <label>Optional quoted rate (₹/kg)<input type="number" min="0" step="any" value={rate()} onInput={(e) => setRate(e.currentTarget.value)} /></label>
+    </div>
+    <Show when={result()} fallback={<p class="gp-error" role="alert">Enter positive finite values, a whole-number quantity, and a wall thickness less than half the outside diameter.</p>}>
+      {(value) => <div class="gp-results" aria-live="polite"><div><span>Approximate density</span><strong>{value().density} kg/m³</strong></div><div><span>Theoretical weight</span><strong>{value().weightPerMetre.toFixed(3)} kg/m</strong></div><div><span>Weight per length</span><strong>{value().weightPerLength.toFixed(3)} kg</strong></div><div><span>Total theoretical weight</span><strong>{value().totalWeight.toFixed(3)} kg</strong></div><Show when={value().estimatedCost !== undefined}><div><span>Estimated material cost</span><strong>₹{value().estimatedCost!.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong></div></Show></div>}
+    </Show>
+    <p class="gp-small">Formula: π × wall × (OD − wall) × density ÷ 1,000,000. Results are theoretical, not certified or billing weight, and exclude dimensional tolerances, surface condition and processing loss. This is not a pressure-rating calculator.</p>
+  </div>;
+}
 
 export default function SS304316LPage() {
-  return (
-    <>
-      <Title>SS 304 &amp; SS 316L Pipe Supplier in India | ASTM A312</Title>
-      <Meta property="og:type" content="website" />
-      <Meta property="og:url" content="https://www.creativemetalind.com/ss-304-316l-pipe-supplier-india" />
-      <Meta name="robots" content="index, follow, max-image-preview:large" />
-      <Meta name="description" content="Enquire about SS 304 and SS 316L seamless or welded pipe. Compare 304, 304L, 316 and 316L grade properties and ASTM A312 details; send your specification for an order-specific quotation." />
-      <Link rel="canonical" href="https://www.creativemetalind.com/ss-304-316l-pipe-supplier-india" />
-      <Meta property="og:title" content="SS 304 &amp; SS 316L Pipe Supplier in India | ASTM A312" />
-      <Meta property="og:description" content="Compare SS 304, 304L, 316 and 316L pipe grades, properties and ASTM A312 details. Enquire with your specification for order-specific confirmation." />
-      <Meta name="twitter:card" content="summary_large_image" />
-      <Meta name="twitter:title" content="SS 304 &amp; SS 316L Pipe Supplier in India | ASTM A312" />
-      <Meta name="twitter:description" content="Compare SS 304, 304L, 316 and 316L pipe grades, properties and ASTM A312 details. Enquire with your specification for order-specific confirmation." />
-      <Meta name="twitter:image" content="https://www.creativemetalind.com/og-image.jpg" />
-      <script type="application/ld+json" innerHTML={SCHEMA} />
-      <script type="application/ld+json" innerHTML={FAQ_SCHEMA} />
+  return <>
+    <Title>{title}</Title><Meta name="description" content={description} /><Meta name="robots" content="index, follow, max-image-preview:large" /><Link rel="canonical" href={canonical} />
+    <Meta property="og:type" content="website" /><Meta property="og:title" content={title} /><Meta property="og:description" content={description} /><Meta property="og:url" content={canonical} />
+    <Meta name="twitter:card" content="summary_large_image" /><Meta name="twitter:title" content={title} /><Meta name="twitter:description" content={description} />
+    <script type="application/ld+json" innerHTML={structuredData} />
+    <PageLayout active="Products" currentPath="/ss-304-316l-pipe-supplier-india" breadcrumb={[{ label: "Home", href: "/" }, { label: "SS 304 & 316L Pipe Supplier in India" }]}>
+      <style>{`.gp-hero{padding:4.5rem 1.5rem;background:linear-gradient(135deg,#fff7ed,#fff);border-bottom:1px solid #e5e7eb}.gp-wrap{max-width:1080px;margin:auto}.gp-hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr);gap:2.5rem;align-items:center}.gp-hero h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.08;margin:.5rem 0 1rem;color:#111827}.gp-hero img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #e5e7eb}.gp-kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#b45309;font-weight:800}.gp-muted{color:#4b5563;line-height:1.75}.gp-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.2rem}.gp-btn{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.7rem 1rem;border-radius:8px;font-weight:700;text-decoration:none}.gp-primary{background:#E8821A;color:#fff}.gp-secondary{background:#fff;color:#b45309;border:1px solid #E8821A}.gp-section{padding:3.75rem 1.5rem}.gp-bg{background:#f9fafb}.gp-section h2{font-size:clamp(1.45rem,3vw,2rem);color:#111827;margin:0 0 .8rem}.gp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:1rem}.gp-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1.2rem}.gp-card h3{margin:0 0 .5rem;color:#111827}.gp-table{overflow-x:auto;border:1px solid #e5e7eb;border-radius:12px}.gp-table table{width:100%;min-width:690px;border-collapse:collapse;background:#fff}.gp-table th{padding:.8rem;text-align:left;background:#111827;color:#fff}.gp-table td{padding:.8rem;border-top:1px solid #e5e7eb;vertical-align:top}.gp-note{padding:1rem 1.2rem;background:#fff7ed;border-left:4px solid #E8821A;line-height:1.7}.gp-link{color:#b45309;font-weight:700}.gp-calculator{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:1.3rem}.gp-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.gp-fields label{display:grid;gap:.4rem;font-weight:700;color:#374151}.gp-fields input,.gp-fields select{width:100%;box-sizing:border-box;padding:.7rem;border:1px solid #9ca3af;border-radius:7px;font:inherit;background:#fff}.gp-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin-top:1rem}.gp-results div{display:grid;gap:.25rem;background:#fff7ed;padding:.85rem;border-radius:8px}.gp-results span,.gp-small{font-size:.82rem;color:#6b7280}.gp-results strong{color:#111827}.gp-error{color:#b91c1c;font-weight:700}.gp-check{columns:2;line-height:1.9}.gp-faq details{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:1rem 1.2rem;margin:.7rem 0}.gp-faq summary{cursor:pointer;font-weight:700;color:#111827}.gp-cta{text-align:center;background:#111827;color:#fff;border-radius:16px;padding:2rem}.gp-cta h2,.gp-cta p{color:#fff}@media(max-width:720px){.gp-hero-grid{grid-template-columns:1fr}.gp-hero{padding-top:3rem}.gp-check{columns:1}.gp-table table{min-width:620px}}`}</style>
+      <section class="gp-hero"><div class="gp-wrap gp-hero-grid"><div><div class="gp-kicker">Grade-specific stainless steel pipe enquiries</div><h1>SS 304 &amp; 316L Pipe Supplier in India</h1><p class="gp-muted">Creative Metal Industries handles order-specific enquiries for SS 304, 304L, 316 and 316L seamless and welded pipes in India. Send the grade, governing specification, dimensions, quantity, inspection and destination so the offered scope can be confirmed.</p><div class="gp-actions"><a class="gp-btn gp-primary" href="/#contact">Request a Pipe Quotation</a><a class="gp-btn gp-secondary" href="tel:+919998280619">Call +91 99982 80619</a><a class="gp-btn gp-secondary" href="https://wa.me/919998280619?text=Hello%2C%20please%20quote%20SS%20304%20or%20316L%20pipe." target="_blank" rel="noopener noreferrer">WhatsApp RFQ</a></div></div><img src="/img/ss_seamless_pipes.jpeg" width="274" height="184" alt="Metal pipes prepared for an industrial pipe enquiry" fetchpriority="high" decoding="async" /></div></section>
 
-      <nav style={{background:"#fff","border-bottom":"1px solid #e5e7eb",padding:"1rem 1.5rem",display:"flex","align-items":"center",gap:"1rem"}}>
-        <a href="/"><img src="/logo_cmi.png" alt="Creative Metal Industries — SS 304 and 316L pipe supplier, Vadodara" width="140" height="71" /></a>
-        <div style={{flex:1}} />
-        <a href="tel:+919998280619" class="btn btn-outline" style={{"font-size":"0.85rem",padding:"0.45rem 1rem"}}>📞 Call</a>
-        <a href="/#contact" class="btn btn-primary" style={{"font-size":"0.85rem",padding:"0.45rem 1rem"}}>Get Quote</a>
-      </nav>
-      <div style={{background:"#f9fafb","border-bottom":"1px solid #e5e7eb",padding:"0.6rem 1.5rem","font-size":"0.82rem",color:"#6b7280"}}>
-        <a href="/" style={{color:"#E8821A","text-decoration":"none"}}>Home</a> <span style={{margin:"0 0.5rem"}}>›</span>
-        <a href="/stainless-steel-supplier-vadodara" style={{color:"#E8821A","text-decoration":"none"}}>Stainless Steel</a> <span style={{margin:"0 0.5rem"}}>›</span>
-        <span>SS 304 &amp; 316L Pipe</span>
-      </div>
+      <section class="gp-section"><div class="gp-wrap"><h2>TP304, TP304L, TP316 and TP316L Pipe Grades</h2><p class="gp-muted">These are separate ASTM pipe grade designations. The comparison deliberately avoids generic sheet or bar mechanical values: chemical and mechanical compliance must be checked against the applicable ASTM A312/A312M edition and the actual material certificate.</p><div class="gp-grid"><For each={GRADES}>{(g) => <article class="gp-card"><h3>{g[0]}</h3><p><strong>{g[1]}</strong></p><p class="gp-muted">{g[2]}</p></article>}</For></div></div></section>
 
-      <main style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
-        <h1 style={{"font-size":"clamp(1.8rem,4vw,2.8rem)","font-weight":"800",color:"#111827","margin-bottom":"1.5rem"}}>SS 304 &amp; SS 316L Pipe Supplier in India</h1>
+      <section class="gp-section gp-bg"><div class="gp-wrap"><h2>304 vs 304L and 316 vs 316L</h2><div class="gp-table"><table><thead><tr><th>Procurement point</th><th>304 family</th><th>316 family</th></tr></thead><tbody><tr><td><strong>Standard grade</strong></td><td>TP304 · UNS S30400</td><td>TP316 · UNS S31600</td></tr><tr><td><strong>Low-carbon grade</strong></td><td>TP304L · UNS S30403</td><td>TP316L · UNS S31603</td></tr><tr><td><strong>Corrosion selection</strong></td><td>Evaluate the actual medium, fabrication and temperature.</td><td>Molybdenum can improve pitting resistance, but does not ensure suitability for seawater, chlorides or acids.</td></tr><tr><td><strong>Order control</strong></td><td colSpan="2">Specify the exact grade. Low carbon reduces sensitization risk in relevant conditions but does not guarantee corrosion immunity.</td></tr></tbody></table></div><h3>Dual-certified pipe</h3><p class="gp-muted">A product described as TP304/TP304L or TP316/TP316L must have order-specific documentation showing compliance with the stated requirements for both grades under the applicable specification and edition. Dual certification is not automatic equivalence and does not authorize unapproved substitution.</p></div></section>
 
-        <div style={{display:"flex",gap:"1.5rem","align-items":"flex-start","flex-wrap":"wrap","margin-bottom":"1.5rem"}}>
-          <img
-            src="/img/ss_seamless_pipes.jpeg"
-            alt="Stainless steel seamless pipes in SS 304 and 316L supplied by Creative Metal Industries"
-            width="274"
-            height="184"
-            loading="lazy"
-            decoding="async"
-            style={{"border-radius":"10px",border:"1px solid #e5e7eb","flex-shrink":"0"}}
-          />
-          <p style={{"font-size":"1.05rem",color:"#374151","line-height":"1.8",margin:0,"min-width":"280px",flex:"1"}}>
-            This grade-specific page covers enquiries and procurement distinctions for <strong>SS 304, 304L, 316 and 316L pipe</strong>. It compares the standard- and low-carbon designations and references ASTM A312 / ASME SA-312 for pipe. ASTM A213 is a tube specification, not the pipe standard. For a general seamless-or-welded pipe enquiry, use the <a href="/ss-pipe-supplier" style={{color:"#E8821A","font-weight":"600"}}>national SS pipe page</a>; for seamless-only requirements, use the <a href="/ss-seamless-pipe-supplier-india" style={{color:"#E8821A","font-weight":"600"}}>SS seamless pipe page</a>.
-          </p>
-        </div>
+      <section class="gp-section"><div class="gp-wrap"><h2>ASTM A312 and Stainless Steel Pipe Dimensions</h2><div class="gp-grid"><article class="gp-card"><h3>ASTM A312 / ASME SA-312</h3><p class="gp-muted">ASTM A312/A312M covers applicable seamless, straight-seam welded and heavily cold-worked welded austenitic stainless steel pipe. An ASME SA-312 requirement should be stated exactly as the governing procurement document requires; do not assume the designations are interchangeable without review.</p></article><article class="gp-card"><h3>ASME B36.19M</h3><p class="gp-muted">B36.19M standardizes dimensions for welded and seamless wrought stainless steel pipe. It does not define grade chemistry or independently establish allowable pressure.</p></article><article class="gp-card"><h3>ASTM A213 tube</h3><p class="gp-muted">A213 is a separate tube specification for applicable boiler, superheater and heat-exchanger tubes. Hygienic tube, instrumentation tube and heat-exchanger tube requirements should not be converted into an A312 process-pipe order without technical review.</p></article></div><p class="gp-note"><strong>NPS/NB is nominal.</strong> State NPS/NB and the dimensional standard, or state actual OD where appropriate. Schedule maps to a nominal wall-thickness series; it is not a pressure rating. Verify available construction, dimensions, length and ends for each order.</p><p class="gp-muted">Use the existing <a class="gp-link" href="/products#ss-pipe-schedule-chart">stainless steel pipe dimensional reference</a> as a purchasing aid, then verify values against the required ASME edition and purchase specification.</p></div></section>
 
-        <p style={{"font-size":"1rem",color:"#374151","line-height":"1.8","margin-bottom":"2rem"}}>
-          SS 304 (UNS S30400) and SS 316L (UNS S31603) differ in composition and intended service. 316L contains molybdenum, which can improve pitting resistance in some chloride environments; its low-carbon limit is relevant to certain welded applications. Neither grade is universally suitable for every process. Compare the project specification, operating conditions and fabrication requirements before selecting material, and confirm documentation or inspection requirements for the specific order.
-        </p>
+      <section class="gp-section gp-bg"><div class="gp-wrap"><h2>Stainless Steel Pipe Weight Calculator</h2><p class="gp-muted">Estimate mass from explicit outside diameter and wall thickness rather than inferring dimensions from a schedule. Approximate densities are 7,930 kg/m³ for 304/304L and 7,980 kg/m³ for 316/316L.</p><PipeWeightCalculator /></div></section>
 
-        <h2 style={H2}>SS 304, 304L, 316 and 316L — Grade Comparison</h2>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.75","margin-bottom":"1rem"}}>
-          Use the exact designation in the purchase specification. This table identifies the four grades without replacing the governing standard, engineering review or order-specific material documentation.
-        </p>
-        <div style={{overflow:"auto",border:"1px solid #e5e7eb","border-radius":"10px","margin-bottom":"1.5rem"}}>
-          <table style={{width:"100%","border-collapse":"collapse","font-size":"0.85rem","min-width":"640px"}}>
-            <thead>
-              <tr style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)",color:"#fff"}}>
-                <th style={{padding:"0.7rem 1rem","text-align":"left"}}>Property</th>
-                <th style={{padding:"0.7rem 1rem"}}>SS 304</th>
-                <th style={{padding:"0.7rem 1rem"}}>SS 304L</th>
-                <th style={{padding:"0.7rem 1rem"}}>SS 316</th>
-                <th style={{padding:"0.7rem 1rem"}}>SS 316L</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE.map((r, i) => (
-                <tr style={{background:i%2===0?"#fff":"#f9fafb"}}>
-                  <td style={{padding:"0.6rem 1rem","font-weight":"600"}}>{r[0]}</td>
-                  <td style={{padding:"0.6rem 1rem","text-align":"center"}}>{r[1]}</td>
-                  <td style={{padding:"0.6rem 1rem","text-align":"center"}}>{r[2]}</td>
-                  <td style={{padding:"0.6rem 1rem","text-align":"center"}}>{r[3]}</td>
-                  <td style={{padding:"0.6rem 1rem","text-align":"center"}}>{r[4]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section class="gp-section"><div class="gp-wrap"><h2>Seamless and Welded Ordering Guidance</h2><div class="gp-grid"><article class="gp-card"><h3>Seamless pipe</h3><p class="gp-muted">Specify seamless only when required by the product specification, piping class or design. Absence of a longitudinal weld is not by itself proof of pressure capacity or universal superiority.</p><a class="gp-link" href="/ss-seamless-pipe-supplier-india">Review seamless stainless steel pipe requirements →</a></article><article class="gp-card"><h3>Welded pipe</h3><p class="gp-muted">State the permitted manufacturing route and any weld examination, filler-metal, heat-treatment or project clauses. Welded pipe is not automatically unsuitable for pressure service.</p></article></div></div></section>
 
-        <h3 style={{"font-size":"1.05rem","font-weight":"700",color:"#111827",margin:"1.5rem 0 0.5rem"}}>Keep standard and low-carbon designations distinct</h3>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"2rem"}}>
-          The <strong>L</strong> suffix identifies a separate low-carbon grade designation. State TP304, TP304L, TP316 or TP316L exactly as required by the purchase specification. Fabrication route, service conditions and governing design documents should determine grade selection; no alternate grade should be accepted without the buyer's technical approval.
-        </p>
+      <section class="gp-section gp-bg"><div class="gp-wrap"><h2>Applications Require Service-Specific Review</h2><p class="gp-muted">Neither grade is universally suitable for every process. 304/304L and 316/316L pipes may be considered for process plants, water systems, food facilities, pharmaceutical utilities, general fabrication and other industrial duties only when the selected grade, product form, finish, joining, cleaning and design requirements match the actual service. “Pharmaceutical,” “food,” “marine” or “hygienic” service does not make an A312 pipe automatically compliant.</p></div></section>
 
-        <h2 style={H2}>SS 304/316L Pipe RFQ Requirements</h2>
-        <div style={{overflow:"auto",border:"1px solid #e5e7eb","border-radius":"10px","margin-bottom":"2rem"}}>
-          <table style={{width:"100%","border-collapse":"collapse","font-size":"0.88rem"}}>
-            <thead><tr style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)",color:"#fff"}}><th style={{padding:"0.7rem 1rem","text-align":"left"}}>Parameter</th><th style={{padding:"0.7rem 1rem","text-align":"left"}}>Details</th></tr></thead>
-            <tbody>
-              {SPECS.map((r, i) => (
-                <tr style={{background:i%2===0?"#fff":"#f9fafb"}}><td style={{padding:"0.6rem 1rem","font-weight":"600"}}>{r[0]}</td><td style={{padding:"0.6rem 1rem"}}>{r[1]}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section class="gp-section"><div class="gp-wrap"><h2>Material Certificate and Inspection Checklist</h2><ul class="gp-check"><li>Exact TP and UNS grade</li><li>Specification and edition</li><li>Seamless or welded construction</li><li>Heat or lot traceability where required</li><li>Chemical and mechanical test values</li><li>Heat-treatment condition</li><li>Dimensions and tolerances</li><li>Required hydrostatic or permitted NDE records</li><li>PMI or third-party inspection only if ordered</li><li>Marking, ends and packing requirements</li></ul><p class="gp-note">MTC, PMI, IBR, NACE and third-party inspection are not universal promises. State each required clause in the RFQ and require the quotation to confirm applicability and scope.</p></div></section>
 
-        <h2 style={H2}>Applications</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(250px,1fr))",gap:"1rem","margin-bottom":"2rem"}}>
-          {[
-            {icon:"🧪",title:"Chemical Processing",desc:"Confirm grade suitability against the actual chemicals, concentration, temperature and design basis."},
-            {icon:"💊",title:"Pharmaceutical & Biotech",desc:"State the required grade, pipe or tube standard, finish, cleanliness and documentation scope."},
-            {icon:"🍶",title:"Food & Dairy",desc:"Hygienic requirements should define product form, grade, finish and applicable standard."},
-            {icon:"🛢️",title:"Oil & Gas",desc:"The project specification determines grade, pipe form, testing and inspection requirements."},
-            {icon:"⚡",title:"Power Plants",desc:"Use the governing code and service conditions to select material and product specification."},
-            {icon:"🌊",title:"Marine & Offshore",desc:"Confirm material selection for the actual chloride exposure rather than assuming universal suitability."},
-          ].map(a => (
-            <div style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"10px",padding:"1.25rem"}}>
-              <span style={{"font-size":"1.5rem"}}>{a.icon}</span>
-              <h3 style={{"font-size":"0.92rem","font-weight":"700",color:"#111827",margin:"0.5rem 0 0.25rem"}}>{a.title}</h3>
-              <p style={{"font-size":"0.84rem",color:"#6b7280",margin:0,"line-height":"1.5"}}>{a.desc}</p>
-            </div>
-          ))}
-        </div>
+      <section class="gp-section gp-bg"><div class="gp-wrap"><h2>SS Pipe Price and Quotation Factors</h2><p class="gp-muted">SS pipe price per kg varies with grade, alloy surcharge, seamless or welded route, OD and wall, schedule, length, quantity, ends, finish, testing, documentation, inspection, packing, taxes and destination. No current market price, stock quantity, lead time or delivery guarantee is published here.</p><h2>SS 304/316L Pipe RFQ Requirements</h2><p class="gp-muted">This page does not publish a guaranteed size or schedule range; dimensions and manufacturing route require order-specific confirmation.</p><div class="gp-table"><table><tbody><tr><th>Material</th><td>TP304, TP304L, TP316 or TP316L; state dual certification only where required</td></tr><tr><th>Specification</th><td>ASTM A312/A312M or ASME SA-312 designation and required edition/project clauses</td></tr><tr><th>Construction</th><td>Seamless, welded or permitted alternative</td></tr><tr><th>Dimensions</th><td>NPS/NB, actual OD where needed, schedule or wall thickness, tolerance and length</td></tr><tr><th>Order details</th><td>Quantity, end preparation, documentation, inspection, processing and delivery destination</td></tr></tbody></table></div></div></section>
 
-        <h2 style={H2}>Confirming Product and Documentation Requirements</h2>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"2rem"}}>
-          If a purchase requires a particular mill, heat traceability, inspection scope or certificate, state it in the enquiry. The applicable source, availability and documents should be confirmed for the specific product and order.
-        </p>
+      <section class="gp-section gp-faq"><div class="gp-wrap" style="max-width:820px"><h2>Frequently Asked Questions</h2><For each={FAQS}>{(faq) => <details><summary>{faq.q}</summary><p class="gp-muted">{faq.a}</p></details>}</For></div></section>
 
-        <h2 style={H2}>Related Stainless Steel Pages</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(220px,1fr))",gap:"0.75rem","margin-bottom":"2rem"}}>
-          {[
-            {href:"/ss-pipe-supplier",label:"General SS pipe supply — seamless and welded"},
-            {href:"/stainless-steel-supplier-vadodara",label:"Stainless steel supplier — all grades"},
-            {href:"/ss-seamless-pipe-supplier-india",label:"SS seamless pipe to ASTM A312"},
-            {href:"/ss-sheet-supplier-vadodara",label:"SS sheet & plate, all finishes"},
-            {href:"/ss-321-pipe-supplier-india",label:"SS 321 pipe — 304 vs 321 compared"},
-            {href:"/ss-310-pipe-supplier-india",label:"SS 310/310S for high temperature"},
-            {href:"/duplex-2205-plate-supplier-india",label:"Duplex 2205 — higher chloride resistance"},
-          ].map(l => (
-            <a href={l.href} style={{background:"#fff8f0",border:"1px solid #fde8cc","border-radius":"8px",padding:"0.85rem 1rem","font-size":"0.88rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label} →</a>
-          ))}
-        </div>
+      <section class="gp-section gp-bg"><div class="gp-wrap"><h2>Related Stainless Steel Procurement Pages</h2><div class="gp-grid"><a class="gp-card gp-link" href="/ss-pipe-supplier">National stainless steel pipe category hub</a><a class="gp-card gp-link" href="/ss-seamless-pipe-supplier-india">Stainless steel seamless pipe requirements</a><a class="gp-card gp-link" href="/stainless-steel-supplier-vadodara">Local multi-product stainless steel supplier page</a><a class="gp-card gp-link" href="/ss-310-pipe-supplier-india">SS 310 and 310S pipe enquiries</a><a class="gp-card gp-link" href="/ss-321-pipe-supplier-india">SS 321 pipe enquiries</a><a class="gp-card gp-link" href="/ss-347-pipe-supplier-india">SS 347 pipe enquiries</a></div></div></section>
 
-        <h2 style={H2}>Frequently Asked Questions — SS 304 &amp; 316L Pipe</h2>
-        <div style={{display:"flex","flex-direction":"column",gap:"0.75rem","margin-bottom":"3rem"}}>
-          {FAQS.map(f => (
-            <details style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"10px",padding:"1rem 1.25rem"}}>
-              <summary style={{"font-weight":"700","font-size":"0.92rem",color:"#111827",cursor:"pointer"}}>{f.q}</summary>
-              <p style={{"font-size":"0.88rem",color:"#374151","line-height":"1.7","margin-top":"0.6rem","margin-bottom":0}}>{f.a}</p>
-            </details>
-          ))}
-        </div>
-
-        <div style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)","border-radius":"12px",padding:"2.5rem","text-align":"center"}}>
-          <h2 style={{color:"#fff","font-size":"1.4rem","font-weight":"800","margin-bottom":"0.75rem"}}>Need SS 304 or 316L Pipe?</h2>
-          <p style={{color:"rgba(255,255,255,0.9)","margin-bottom":"1.5rem"}}>Send the exact grade, pipe form, ASTM/ASME specification, dimensions, quantity, documentation requirements and destination for order-specific review.</p>
-          <div style={{display:"flex",gap:"1rem","justify-content":"center","flex-wrap":"wrap"}}>
-            <a href="tel:+919998280619" style={{background:"#fff",color:"#E8821A","font-weight":"800",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>📞 +91 99982 80619</a>
-            <a href="https://wa.me/919998280619?text=Hi%2C%20I%20need%20an%20SS%20304%20or%20316L%20pipe%20quotation" target="_blank" rel="noopener" style={{background:"#25D366",color:"#fff","font-weight":"800",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>💬 WhatsApp</a>
-            <a href="/#contact" style={{background:"rgba(255,255,255,0.15)",color:"#fff",border:"2px solid rgba(255,255,255,0.5)","font-weight":"700",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>Send Enquiry →</a>
-          </div>
-        </div>
-
-        <RelatedPages currentPath="/ss-304-316l-pipe-supplier-india" />
-      </main>
-      <footer style={{background:"#111827",color:"#9ca3af",padding:"2rem 1.5rem","text-align":"center","font-size":"0.82rem"}}><p><strong style={{color:"#fff"}}>Creative Metal Industries</strong> — SS 304 &amp; 316L Pipe Supplier India | Vadodara, Gujarat</p></footer>
-    </>
-  );
+      <section class="gp-section"><div class="gp-wrap gp-cta"><h2>Request an SS 304 or 316L Pipe Quotation</h2><p>Send grade, specification and edition, construction, NPS/NB or OD, schedule or wall, length, quantity, ends, documents, inspection and destination.</p><div class="gp-actions" style="justify-content:center"><a class="gp-btn gp-primary" href="/#contact">Open enquiry form</a><a class="gp-btn gp-secondary" href="tel:+919998280619">Call sales</a><a class="gp-btn gp-secondary" href="https://wa.me/919998280619?text=SS%20304%2F316L%20pipe%20RFQ%0AGrade%3A%0ASpecification%2Fedition%3A%0ASeamless%20or%20welded%3A%0ANPS%2FNB%20or%20OD%3A%0ASchedule%2Fwall%3A%0ALength%3A%0AQuantity%3A%0AEnds%3A%0ADocuments%2Finspection%3A%0ADestination%3A" target="_blank" rel="noopener noreferrer">Send structured WhatsApp RFQ</a></div></div></section>
+    </PageLayout>
+  </>;
 }

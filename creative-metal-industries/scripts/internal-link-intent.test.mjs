@@ -47,17 +47,35 @@ test("SS seamless page includes buyer enquiry details without depending on a gen
   assert.match(ssSeamless, /not a guarantee of current stock/);
 });
 
+function extractStringConstant(source, name) {
+  const match = source.match(new RegExp(`const ${name} = \"([^\"]+)\";`));
+  assert.ok(match, `expected ${name} string constant`);
+  return match[1];
+}
+
+function assertGradePageIntent(source) {
+  assert.equal(extractStringConstant(source, "title"), "SS 304 & 316L Pipe Supplier in India | ASTM A312");
+  assert.equal(extractStringConstant(source, "description"), "Creative Metal Industries supplies SS 304, 304L, 316 and 316L pipes in India. Enquire for ASTM A312 seamless and welded pipes, sizes and pricing.");
+  assert.match(source, /<h1>SS 304 &amp; 316L Pipe Supplier in India<\/h1>/);
+  for (const grade of ["TP304", "TP304L", "TP316", "TP316L"]) assert.match(source, new RegExp(`\\b${grade}\\b`));
+  assert.match(source, /href="\/ss-pipe-supplier">National stainless steel pipe category hub/);
+}
+
 test("five stainless steel pages retain distinct search intents", () => {
-  assert.match(ssNational, /<Title>SS Pipe Supplier in India \| Seamless &amp; Welded Pipes<\/Title>/);
-  assert.match(ssNational, /general pipe enquiry process rather than duplicating detailed grade selection/);
-  assert.match(ssLocal, /<Title>Stainless Steel Supplier in Vadodara/);
-  assert.match(ssLocal, /location and multi-product page—not the national technical landing page for SS pipe/);
+  assert.match(ssNational, /<Title>SS Pipe Supplier in India \| Stainless Steel Pipes \| CMI<\/Title>/);
+  assert.match(ssNational, /National · industrial · specification-led pipe enquiries/);
+  assert.match(ssLocal, /<Title>Stainless Steel Supplier in Vadodara \| CMI<\/Title>/);
+  assert.match(ssLocal, /local enquiries for stainless steel pipes, tubes, sheets, plates, fittings, flanges and bars/);
   assert.match(ssSeamless, /<Title>SS Seamless Pipe Supplier in India \| ASTM A312<\/Title>/);
   assert.match(ssSeamless, /without a longitudinal weld seam/);
-  assert.match(ssGrades, /<Title>SS 304 &amp; SS 316L Pipe Supplier in India/);
-  assert.match(ssGrades, /grade-specific page covers enquiries and procurement distinctions/);
+  assertGradePageIntent(ssGrades);
   assert.match(ss310, /<Title>SS 310 &amp; 310S Pipe Supplier in India/);
   assert.match(ss310, /dedicated to SS 310-family pipe grade enquiries/);
+});
+
+test("grade-page intent regression rejects incorrect metadata", () => {
+  const mutated = ssGrades.replace("SS 304 & 316L Pipe Supplier in India | ASTM A312", "Generic Metal Products | CMI");
+  assert.throws(() => assertGradePageIntent(mutated), /Expected values to be strictly equal/);
 });
 
 test("specialist stainless pages link to the national pipe hub without replacing their intent", () => {
@@ -68,12 +86,12 @@ test("specialist stainless pages link to the national pipe hub without replacing
 });
 
 test("stainless pages provide procurement fields without unsupported range or location promises", () => {
-  assert.match(ssNational, /How Your Stainless Steel Pipe RFQ Is Reviewed/);
-  assert.match(ssNational, /quotation explicitly confirms the offered grade and pipe form/);
+  assert.match(ssNational, /How to Order Stainless Steel Pipes/);
+  assert.match(ssNational, /quotation to ensure it explicitly confirms the offered grade and pipe form/);
 
-  assert.match(ssLocal, /Information to Include in a Vadodara Stainless Steel RFQ/);
-  assert.match(ssLocal, /Confirm the current office, visit or collection location by telephone/);
-  assert.doesNotMatch(ssLocal, /6NB[–-]600NB|class 150[–-]2500|all grades 3mm[–-]300mm|Full range fittings|386\/B GIDC Estate/);
+  assert.match(ssLocal, /Request a Stainless Steel Quotation/);
+  assert.match(ssLocal, /Call before visiting or arranging collection to confirm the correct location/);
+  assert.doesNotMatch(ssLocal, /6NB[–-]600NB|class 150[–-]2500|all grades 3mm[–-]300mm|Full range fittings/);
 
   assert.match(ssSeamless, /complete pipe specification, edition/);
   assert.match(ssSeamless, /no alternate grade is permitted unless the buyer approves it/);
@@ -117,8 +135,10 @@ test("duplex plate page links Super Duplex 2507 intent to its dedicated pipe pag
 test("duplex pages retain distinct supplier and product-form search intents", () => {
   assert.match(duplex, /<Title>Duplex Steel Supplier in Vadodara/);
   assert.match(duplex, /<h1[\s\S]*?Duplex Steel Supplier in/);
-  assert.match(duplexPlate, /<Title>Duplex 2205 Plate Supplier India/);
-  assert.match(duplexPlate, /<h1[\s\S]*?Duplex 2205 Plate Supplier in India/);
+  assert.match(duplexPlate, /const title = "Duplex 2205 Plate Supplier in India \| UNS S32205"/);
+  assert.match(duplexPlate, /<Title>\{title\}<\/Title>/);
+  assert.match(duplexPlate, /const heading = "Duplex 2205 Plate Supplier in India"/);
+  assert.match(duplexPlate, /<h1[^>]*>\s*\{heading\}\s*<\/h1>/);
   assert.match(superDuplexPipe, /<Title>Super Duplex 2507 Pipe Supplier India/);
   assert.match(superDuplexPipe, /<h1[\s\S]*?Super Duplex 2507 Pipe Supplier in India/);
 });
