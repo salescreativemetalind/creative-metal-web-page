@@ -33,7 +33,7 @@ function request(body, options = {}) {
   });
 }
 
-function mockHandlers({ failSend = false } = {}) {
+function mockHandlers({ failSend = false, deploymentEnvironment = () => "production", smtpUser = () => "sender@example.test", smtpPass = () => "test-only-password" } = {}) {
   const transportOptions = [];
   const messages = [];
   const logs = [];
@@ -50,8 +50,7 @@ function mockHandlers({ failSend = false } = {}) {
         },
       };
     },
-    smtpUser: () => "sender@example.test",
-    smtpPass: () => "test-only-password",
+    deploymentEnvironment, smtpUser, smtpPass,
     logError: (event) => logs.push(event),
   });
   return {
@@ -247,4 +246,25 @@ test("transport errors return bounded responses and logs without personal data",
   assert.doesNotMatch(responseText, /buyer@example|Test Buyer|private SMTP|test-only-password/);
   assert.deepEqual(store.logs, ["transport_failure"]);
   assert.doesNotMatch(JSON.stringify(store.logs), /buyer@example|Test Buyer|private SMTP|test-only-password/);
+});
+
+for (const environment of [undefined, "development", "preview", "staging"]) {
+  test(`delivery fails closed for ${environment} even with credentials and a production claim`, async () => {
+    const store = mockHandlers({ deploymentEnvironment: () => environment });
+    const response = await post(store, { ...validEnquiry, VERCEL_ENV: "production" }, {
+      headers: { "x-vercel-env": "production" },
+    });
+    assert.equal(response.status, 503);
+    assertNoStore(response);
+    assert.deepEqual(await response.json(), { ok: false, error: "Enquiry delivery is unavailable in this environment. No email was sent." });
+    assertNoSmtp(store);
+  });
+}
+
+test("production needs a valid sender and nonblank password", async () => {
+  for (const config of [{ smtpUser: () => undefined }, { smtpUser: () => "not an address" }, { smtpPass: () => " " }]) {
+    const store = mockHandlers(config);
+    assert.equal((await post(store, validEnquiry)).status, 503);
+    assertNoSmtp(store);
+  }
 });

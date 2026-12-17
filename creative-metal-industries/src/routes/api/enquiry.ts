@@ -37,6 +37,7 @@ type MailTransport = {
 
 type EnquiryDependencies = {
   createTransport: (options: Record<string, unknown>) => MailTransport;
+  deploymentEnvironment: () => string | undefined;
   smtpUser: () => string | undefined;
   smtpPass: () => string | undefined;
   logError: (event: string) => void;
@@ -44,6 +45,7 @@ type EnquiryDependencies = {
 
 const defaultDependencies: EnquiryDependencies = {
   createTransport: (options) => nodemailer.createTransport(options) as MailTransport,
+  deploymentEnvironment: () => process.env.VERCEL_ENV,
   smtpUser: () => process.env.SMTP_USER,
   smtpPass: () => process.env.SMTP_PASS,
   logError: (event) => console.error("Enquiry email error:", event),
@@ -175,12 +177,19 @@ export function createEnquiryHandlers(dependencies: Partial<EnquiryDependencies>
       if (!enquiry) return invalid();
 
       const { name, company, phone, email, metal, product, message } = enquiry;
-      const smtpUser = deps.smtpUser() || "creativemetalind@gmail.com";
+      if (deps.deploymentEnvironment() !== "production") {
+        return jsonResponse(503, { ok: false, error: "Enquiry delivery is unavailable in this environment. No email was sent." });
+      }
+      const smtpUser = deps.smtpUser();
+      const smtpPass = deps.smtpPass();
+      if (!smtpUser || !validSingleEmail(smtpUser) || !smtpPass?.trim()) {
+        return jsonResponse(503, { ok: false, error: "Enquiry delivery is unavailable. No email was sent." });
+      }
 
       try {
         const transporter = deps.createTransport({
           service: "gmail",
-          auth: { user: smtpUser, pass: deps.smtpPass() || "" },
+          auth: { user: smtpUser, pass: smtpPass },
           disableFileAccess: true,
           disableUrlAccess: true,
         });
