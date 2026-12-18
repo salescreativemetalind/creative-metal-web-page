@@ -69,8 +69,29 @@ try {
       row.ok &&= row.contact.ok;
       const faq=!page ? await evaluate(`(()=>{const b=document.querySelector('.faq-question');if(!b)return false;const state=()=>b.getAttribute('aria-expanded');const initial=state();b.click();const changed=state()!==initial;b.click();return changed && state()===initial})()`) : await evaluate(`(()=>{const d=document.querySelector('main details:has(summary)');if(!d)return null;const s=d.querySelector('summary');d.open=false;s.click();const opened=d.open;s.click();return opened&&!d.open})()`);
       row.faq=faq;row.ok &&= faq!==false;
-      const calc=await evaluate(`(()=>{const f=document.querySelector('main input[type=number]');if(!f)return null;const initial=f.value;const section=f.closest('section');const before=section.innerText;f.value='0';f.dispatchEvent(new Event('input',{bubbles:true}));const invalid=section.innerText;f.value=initial;f.dispatchEvent(new Event('input',{bubbles:true}));return before!==invalid && section.innerText===before})()`);
-      row.calculator=calc;row.ok &&= calc!==false;
+      const expectsCalculator = !['','ss-pipe-supplier','stainless-steel-supplier-vadodara'].includes(page);
+      const calc=await evaluate(`(async()=>{
+        const field=document.querySelector('main input[type=number]');
+        if(!field)return null;
+        const section=field.closest('section'), initial=field.value, before=section.innerText;
+        const set=value=>{field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}))};
+        const observe=async predicate=>{
+          const start=performance.now();
+          while(!predicate()){
+            if(performance.now()-start>=2000)return null;
+            await new Promise(resolve=>setTimeout(resolve,20));
+          }
+          return Math.round(performance.now()-start);
+        };
+        set('0');
+        const invalidMs=await observe(()=>section.innerText!==before);
+        set(initial);
+        const restoredMs=await observe(()=>section.innerText===before);
+        return {invalidMs,restoredMs,ok:invalidMs!==null && restoredMs!==null};
+      })()`);
+      row.calculator=calc?.ok ?? (expectsCalculator ? false : null);
+      row.calculatorTiming=calc;
+      row.ok &&= row.calculator!==false;
       if(width<=960 && !page && !await evaluate(`!!document.querySelector('[aria-controls="mobile-nav"]')`)){
         row.menu=await evaluate(`(()=>{const t=document.querySelector('.hamburger'),m=document.querySelector('.mobile-menu');if(!t?.offsetWidth)return false;t.click();const open=m?.classList.contains('open');m?.querySelector('.mobile-close')?.click();return open && !m.classList.contains('open')})()`);
         row.ok &&=row.menu;

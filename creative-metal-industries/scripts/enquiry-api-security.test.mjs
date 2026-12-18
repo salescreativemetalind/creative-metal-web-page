@@ -11,7 +11,7 @@ const vite = await createServer({
 });
 after(async () => vite.close());
 
-const { createEnquiryHandlers } = await vite.ssrLoadModule("/src/routes/api/enquiry.ts");
+const { createEnquiryHandlers } = await vite.ssrLoadModule("/src/lib/enquiry-handler.server.ts");
 
 const validEnquiry = {
   name: "Test Buyer",

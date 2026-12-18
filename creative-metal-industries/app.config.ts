@@ -4,6 +4,7 @@ export default defineConfig({
   ssr: true,
   server: {
     preset: "vercel",
+    vercel: { functions: { runtime: "nodejs24.x" } },
     // Remove trailing slashes to prevent duplicate URL indexing
     prerender: {
       crawlLinks: true,
