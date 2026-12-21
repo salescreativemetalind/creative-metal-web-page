@@ -53,7 +53,7 @@ export default function TitaniumGrade5PipeIndia() {
         <span>Titanium Grade 5 Pipe India</span>
       </div>
 
-      <main style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
+      <main id="main-content" tabindex="-1" style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
         <div style={{"margin-bottom":"2.5rem","text-align":"center"}}>
           <h1 style={{"font-size":"clamp(1.8rem,4vw,2.6rem)","font-weight":"800",color:"#111827",margin:"0 0 1rem","line-height":"1.2"}}>
             Titanium Grade 5 Pipe Supplier in India — Ti-6Al-4V (R56400)

@@ -69,7 +69,7 @@ export default function SA516PlatePage() {
         <span>Carbon Steel SA 516 Plate Stockist India</span>
       </div>
 
-      <main style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
+      <main id="main-content" tabindex="-1" style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
 
         {/* H1 + Intro */}
         <h1 style={{"font-size":"clamp(1.8rem,4vw,2.8rem)","font-weight":"800",color:"#111827","margin-bottom":"1.5rem","line-height":"1.2"}}>

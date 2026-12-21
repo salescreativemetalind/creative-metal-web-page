@@ -8,21 +8,23 @@
     "build": "vinxi build",
     "start": "vinxi start",
     "sitemap": "node generate-sitemap.mjs",
-    "check:sitemap": "node verify-sitemap.mjs"
+    "check:sitemap": "node verify-sitemap.mjs",
+    "test:seo": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@solidjs/meta": "^0.29.4",
     "@solidjs/router": "^0.15.3",
     "@solidjs/start": "^1.0.11",
-    "nodemailer": "^8.0.11",
-    "solid-js": "^1.9.3",
+    "nodemailer": "^10.6.1",
+    "solid-js": "^1.9.17",
     "vinxi": "^0.5.11"
   },
   "devDependencies": {
+    "parse5": "7.3.0",
     "vercel": "^56.4.1",
     "vite": "^8.0.16"
   },
   "engines": {
-    "node": ">=18"
+    "node": "24.x"
   }
 }

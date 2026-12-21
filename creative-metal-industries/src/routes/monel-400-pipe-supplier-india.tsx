@@ -149,6 +149,7 @@ export default function Monel400PipeSupplierIndia() {
         </div>
       </section>
 
+      <main id="main-content" tabindex="-1">
       {/* Hero Section */}
       <section style="background:linear-gradient(135deg,#111827 0%,#1f2937 100%);padding:70px 0;text-align:center">
         <div style="max-width:900px;margin:0 auto;padding:0 20px">
@@ -342,6 +343,8 @@ India's specialist <strong style="color:#E8821A">Monel supplier</strong> and ded
       </section>
 
       <RelatedPages currentPath="/monel-400-pipe-supplier-india" />
+
+      </main>
 
       {/* Footer */}
       <footer style="background:#111827;color:#9ca3af;padding:40px 20px;text-align:center;font-size:14px">

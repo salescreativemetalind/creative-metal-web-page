@@ -18,28 +18,24 @@ export default createHandler(
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
           <link rel="dns-prefetch" href="https://images.pexels.com" />
           <link rel="dns-prefetch" href="https://cdn.lohalive.com" />
-          {/* Load critical fonts with font-display swap for better performance */}
-          <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
-            rel="stylesheet"
-          />
+          {/* Load Inter without holding first paint on the external stylesheet. */}
+          <link id="inter-css" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=optional" />
+          <script>{`(function(){
+            var font = document.getElementById('inter-css');
+            function apply(){ font.media = 'all'; }
+            if (font.sheet) apply(); else font.addEventListener('load', apply, {once:true});
+          })();`}</script>
+          <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=optional" /></noscript>
           {assets}
         </head>
         <body>
-          <a href="#main-content" class="skip-link" style="position:absolute;left:-9999px;top:1rem;background:var(--orange);color:white;padding:0.5rem 1rem;border-radius:4px;z-index:9999;font-weight:600">
+          <a href="#main-content" class="skip-link" target="_self">
             Skip to main content
           </a>
           <div id="app">{children}</div>
           {scripts}
           <script>{`
             (function(){
-              var btn=document.getElementById('hamburger-btn');
-              var menu=document.getElementById('mobile-nav');
-              var close=document.getElementById('mobile-close-btn');
-              if(btn&&menu&&close){
-                btn.onclick=function(){menu.classList.add('open');};
-                close.onclick=function(){menu.classList.remove('open');};
-              }
               var nav=document.getElementById('site-nav');
               if(nav){
                 window.addEventListener('scroll',function(){

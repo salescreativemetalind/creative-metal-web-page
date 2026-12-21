@@ -1,400 +1,294 @@
-/**
- * /ss-pipe-supplier
- * 
- * PRIMARY KEYWORD: "stainless steel pipe supplier"
- * Commercial landing page for Creative Metal Industries' stainless-steel pipe enquiries
- * Target audience: Procurement managers, engineers, contractors, industrial buyers
- * Search intent: Commercial / transactional
- */
-
 import { Title, Meta, Link } from "@solidjs/meta";
-import { RelatedPages } from "../components/RelatedPages";
+import { For } from "solid-js";
+import { PageLayout } from "../components/Layout";
 
-const GRADE_COMPARE: string[][] = [
-  ["Property", "SS 304", "SS 304L", "SS 316", "SS 316L"],
-  ["Chromium (%)", "18–20", "18–20", "16–18", "16–18"],
-  ["Nickel (%)", "8–10.5", "8–12", "10–14", "10–14"],
-  ["Molybdenum (%)", "—", "—", "2–3", "2–3"],
-  ["Carbon max (%)", "0.08", "0.030", "0.08", "0.030"],
-  ["Corrosion Resistance", "Good", "Good", "Excellent", "Excellent"],
-  ["Chloride Resistance", "Moderate", "Moderate", "High", "High"],
-  ["Typical Use", "Food, dairy, general", "Welded fabrication", "Marine, chemical", "Pharmaceutical, chloride service"],
+const canonical = "https://www.creativemetalind.com/ss-pipe-supplier";
+
+const PIPE_TYPES = [
+  {
+    title: "Seamless Stainless Steel Pipes",
+    image: "/products/items/ss-seamless-pipe.jpg",
+    width: 800,
+    height: 600,
+    alt: "Seamless stainless steel pipes",
+    body: "Seamless pipe is made without a longitudinal weld seam. Specify it when the purchase specification or project design requires seamless construction; do not assume it is automatically stronger or safer for every service.",
+    href: "/ss-seamless-pipe-supplier-india",
+    link: "Review seamless stainless steel pipe requirements",
+    enquiry: "seamless%20stainless%20steel%20pipe",
+  },
+  {
+    title: "Welded Stainless Steel Pipes",
+    image: "/products/items/ss-welded-pipe.jpg",
+    width: 800,
+    height: 600,
+    alt: "Welded stainless steel pipes",
+    body: "Welded pipe is formed from plate, sheet or strip and joined along a longitudinal seam. State the applicable product standard, manufacturing route and any weld examination or inspection clauses required by the order.",
+    href: "/#contact",
+    link: "Send a welded pipe requirement",
+    enquiry: "welded%20stainless%20steel%20pipe",
+  },
+  {
+    title: "Duplex and Super Duplex Pipes",
+    image: "/img/super-duplex-steel.png",
+    width: 440,
+    height: 290,
+    alt: "Duplex and super duplex stainless steel products",
+    body: "Duplex grades use different product standards and material-selection criteria from austenitic grades. Specify the exact UNS designation, service conditions, dimensions, testing and project clauses.",
+    href: "/super-duplex-2507-pipe-supplier",
+    link: "Review Super Duplex 2507 pipe enquiries",
+    enquiry: "duplex%20or%20super%20duplex%20pipe",
+  },
 ];
 
-const SEAMLESS_VS_WELDED: string[][] = [
-  ["Factor", "Seamless SS Pipe", "Welded SS Pipe"],
-  ["Manufacturing", "Pierced from solid billet", "Welded from coil/strip (ERW/EFW)"],
-  ["Typical Service", "Where a seamless product is required by the project specification", "Where the specified standard and project design permit welded pipe"],
+const GRADE_ROWS = [
+  ["Austenitic pipe", "TP304 / TP304L", "ASTM A312/A312M", "General fabrication and process-piping enquiries; select against the actual medium, temperature and fabrication requirements."],
+  ["Austenitic pipe", "TP316 / TP316L", "ASTM A312/A312M", "Molybdenum-bearing grades often considered where improved pitting resistance is required; not universally suitable for seawater or every chloride service."],
+  ["Austenitic pipe", "TP321 / TP347", "ASTM A312/A312M", "Stabilized-grade enquiries where the project specification addresses fabrication or elevated-temperature exposure."],
+  ["Austenitic pipe", "TP310 / TP310S", "ASTM A312/A312M", "Heat-resistant grade family; suitability depends on temperature, atmosphere, loading and design conditions."],
+  ["Austenitic pipe", "TP317L / N08904 (904L)", "ASTM A312/A312M", "Special corrosion-service enquiries requiring exact grade identity and engineering review."],
+  ["Duplex pipe", "S31803 / S32205 (2205)", "ASTM A790/A790M", "Duplex pipe enquiry; specify UNS grade, condition, dimensions, testing and service requirements."],
+  ["Super duplex pipe", "S32750 / S32760", "ASTM A790/A790M", "Project-specific super duplex enquiry; grade substitution and corrosion suitability require engineering approval."],
 ];
 
-const FAQs = [
+const COMPARISON = [
+  ["Manufacturing route", "Produced without a longitudinal weld seam", "Formed and longitudinally welded using a route permitted by the applicable standard"],
+  ["Selection basis", "Use where the design or purchase specification requires seamless pipe", "Use where the design and product standard permit the specified welded construction"],
+  ["Inspection focus", "Confirm product-standard tests, dimensions and required documents", "Also identify weld-related examination or project clauses where required"],
+  ["Pressure suitability", "Requires engineering calculation from grade, actual dimensions, temperature, allowances, joining and design code", "Requires the same complete engineering review; welded construction is not automatically unsuitable"],
+];
+
+const FAQS = [
   {
-    q: "What types of stainless steel pipes can I enquire about?",
-    a: "Creative Metal Industries supplies stainless-steel seamless and welded pipes for industrial and commercial requirements. Include the required pipe type, grade, specification, size and quantity so the team can confirm availability for your order.",
+    q: "What information should I send to an SS pipe supplier in India?",
+    a: "State seamless or welded construction, exact grade, applicable product-standard edition, NPS or outside diameter, schedule or wall thickness, length, quantity, end preparation, inspection and documentation requirements, and the delivery destination. The quotation should confirm the offered scope and current availability.",
   },
   {
-    q: "Which SS pipe grades can I enquire about?",
-    a: "Our stainless-steel pipe range includes SS 304, 304L, 316, 316L, 317L, 321, 310/310S, 347 and 904L, as well as Duplex 2205 and Super Duplex 2507. Confirm the exact grade and availability against your project specification.",
+    q: "Does pipe schedule determine the allowable working pressure?",
+    a: "No. Schedule identifies a dimensional wall-thickness series for a given nominal pipe size; it does not independently establish allowable pressure. Pressure design also depends on material grade, actual wall and tolerance, outside diameter, temperature, corrosion or mechanical allowance, joint factors, design code and service conditions.",
   },
   {
-    q: "What sizes and schedules can I request?",
-    a: "Pipe enquiries can cover sizes from 6NB to 600NB and schedules from SCH 5S to XXS. Confirm the required dimensions and current availability with the sales team; the stated range is not a stock commitment.",
+    q: "Is seamless stainless steel pipe always stronger than welded pipe?",
+    a: "No. Neither construction should be treated as universally stronger or safer. The governing standard, grade, dimensions, manufacturing quality, inspection, design calculation and service conditions determine whether seamless or welded pipe is appropriate.",
   },
   {
-    q: "Which standards and documents should I specify?",
-    a: "State the governing product standard and any inspection or documentation requirements in your purchase specification. Include any MTC, IBR or NACE requirements in your enquiry so the team can confirm what applies to the specific grade and order.",
+    q: "Is SS 316L suitable for seawater and chloride service?",
+    a: "Not universally. SS 316L may offer improved pitting resistance over 304 in some environments, but chloride concentration, temperature, crevices, flow, oxygen, cleaning chemistry and design can make it unsuitable. Obtain a corrosion and materials review for the actual service.",
   },
   {
-    q: "How do I request a quotation?",
-    a: "Call, use WhatsApp or submit our enquiry form. Include grade, seamless or welded type, size, schedule or wall thickness, quantity, required documents and delivery location so the team can respond to your requirement.",
+    q: "Are MTCs, PMI and third-party inspection included with every order?",
+    a: "No universal document or inspection commitment is made on this page. State the required material certificate, traceability, PMI, NDT or third-party inspection clauses in the enquiry. Applicability, arrangements and documents must be confirmed for the offered product and order.",
+  },
+  {
+    q: "How is stainless steel pipe price per kg determined?",
+    a: "Pricing varies with grade, seamless or welded route, size, wall thickness or schedule, length, quantity, finish, ends, testing, documentation, inspection, packing, taxes and delivery destination. Request a current quotation rather than relying on a fixed online rate.",
   },
 ];
 
-const SCHEMA = JSON.stringify({
+const structuredData = JSON.stringify({
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: "Stainless Steel Pipe Supplier in India",
+      description: "National stainless steel pipe category page for seamless, welded, austenitic and duplex pipe enquiries.",
+      isPartOf: { "@id": "https://www.creativemetalind.com/#website" },
+      about: { "@id": "https://www.creativemetalind.com/#organization" },
+      breadcrumb: { "@id": `${canonical}#breadcrumb` },
+      primaryImageOfPage: "https://www.creativemetalind.com/products/items/ss-seamless-pipe.jpg",
+    },
+    {
       "@type": "BreadcrumbList",
+      "@id": `${canonical}#breadcrumb`,
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://www.creativemetalind.com" },
-        { "@type": "ListItem", position: 2, name: "Stainless Steel Pipe Supplier", item: "https://www.creativemetalind.com/ss-pipe-supplier" },
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://www.creativemetalind.com/" },
+        { "@type": "ListItem", position: 2, name: "Stainless Steel Pipe Supplier in India", item: canonical },
       ],
     },
     {
-      "@type": "WebPage",
-      "@id": "https://www.creativemetalind.com/ss-pipe-supplier",
-      url: "https://www.creativemetalind.com/ss-pipe-supplier",
-      name: "Stainless Steel Pipe Supplier in India | Creative Metal Industries",
-      description: "Looking for a stainless steel pipe supplier in India? Creative Metal Industries supplies seamless and welded pipes from Vadodara. Send your specification for a quotation.",
-      isPartOf: { "@id": "https://www.creativemetalind.com/#website" },
-      about: { "@id": "https://www.creativemetalind.com/#organization" },
-      primaryImageOfPage: "https://www.creativemetalind.com/img/ss_seamless_pipes.jpeg",
+      "@type": "FAQPage",
+      "@id": `${canonical}#faq`,
+      mainEntity: FAQS.map((faq) => ({
+        "@type": "Question",
+        name: faq.q,
+        acceptedAnswer: { "@type": "Answer", text: faq.a },
+      })),
     },
   ],
 });
 
-const FAQ_SCHEMA = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQs.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-});
-
-const H2 = {
-  "font-size": "1.4rem",
-  "font-weight": "700",
-  color: "#111827",
-  margin: "2.5rem 0 1rem",
-  "border-bottom": "2px solid #E8821A",
-  "padding-bottom": "0.5rem",
-} as const;
-
 export default function SSPipeSupplierPage() {
   return (
     <>
-      <Title>Stainless Steel Pipe Supplier in India | Creative Metal Industries</Title>
-      <Meta property="og:type" content="website" />
-      <Meta property="og:url" content="https://www.creativemetalind.com/ss-pipe-supplier" />
+      <Title>SS Pipe Supplier in India | Stainless Steel Pipes | CMI</Title>
+      <Meta name="description" content="Creative Metal Industries supplies seamless and welded stainless steel pipes in India. Enquire for grades, sizes, schedules, specifications and pricing." />
       <Meta name="robots" content="index, follow, max-image-preview:large" />
-      <Meta name="description" content="Looking for a stainless steel pipe supplier in India? Creative Metal Industries supplies seamless and welded pipes from Vadodara. Send your specification for a quotation." />
-      <Link rel="canonical" href="https://www.creativemetalind.com/ss-pipe-supplier" />
-      <Meta property="og:title" content="Stainless Steel Pipe Supplier in India | Creative Metal Industries" />
-      <Meta property="og:description" content="Looking for a stainless steel pipe supplier in India? Creative Metal Industries supplies seamless and welded pipes from Vadodara. Send your specification for a quotation." />
+      <Link rel="canonical" href={canonical} />
+      <Meta property="og:type" content="website" />
+      <Meta property="og:title" content="SS Pipe Supplier in India | Stainless Steel Pipes | CMI" />
+      <Meta property="og:description" content="Send seamless or welded stainless steel pipe requirements with the grade, standard, dimensions, quantity, documents and delivery destination." />
+      <Meta property="og:url" content={canonical} />
+      <Meta property="og:image" content="https://www.creativemetalind.com/og-image.jpg" />
       <Meta name="twitter:card" content="summary_large_image" />
-      <Meta name="twitter:title" content="Stainless Steel Pipe Supplier in India | Creative Metal Industries" />
-      <Meta name="twitter:description" content="Looking for a stainless steel pipe supplier in India? Send your pipe specification to Creative Metal Industries in Vadodara to request a quotation." />
+      <Meta name="twitter:title" content="SS Pipe Supplier in India | Stainless Steel Pipes | CMI" />
+      <Meta name="twitter:description" content="Specification-led stainless steel pipe enquiries for industrial buyers in India." />
       <Meta name="twitter:image" content="https://www.creativemetalind.com/og-image.jpg" />
-      <script type="application/ld+json" innerHTML={SCHEMA} />
-      <script type="application/ld+json" innerHTML={FAQ_SCHEMA} />
+      <script type="application/ld+json" innerHTML={structuredData} />
 
-      <nav style={{background:"#fff","border-bottom":"1px solid #e5e7eb",padding:"1rem 1.5rem",display:"flex","align-items":"center",gap:"1rem"}}>
-        <img src="/logo_cmi.png" alt="Creative Metal Industries" width="140" height="71" />
-        <div style={{flex:1}} />
-        <a href="tel:+919998280619" class="btn btn-outline" style={{"font-size":"0.85rem",padding:"0.45rem 1rem"}}>📞 Call</a>
-        <a href="/#contact" class="btn btn-primary" style={{"font-size":"0.85rem",padding:"0.45rem 1rem"}}>Get Quote</a>
-      </nav>
-      <div style={{background:"#f9fafb","border-bottom":"1px solid #e5e7eb",padding:"0.6rem 1.5rem","font-size":"0.82rem",color:"#6b7280"}}>
-        <a href="/" style={{color:"#E8821A","text-decoration":"none"}}>Home</a> <span style={{margin:"0 0.5rem"}}>›</span>
-        <span>Stainless Steel Pipe Supplier in India</span>
-      </div>
+      <PageLayout
+        active="Products"
+        currentPath="/ss-pipe-supplier"
+        breadcrumb={[{ label: "Home", href: "/" }, { label: "Stainless Steel Pipe Supplier in India" }]}
+      >
+        <style>{`
+          .ssp-section{padding:4rem 1.5rem}.ssp-wrap{max-width:1080px;margin:0 auto}.ssp-muted{color:#4b5563;line-height:1.75}.ssp-hero{padding:4.5rem 1.5rem 4rem;background:linear-gradient(135deg,#fff7ed,#fff);border-bottom:1px solid #e5e7eb}.ssp-hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.6fr);gap:2.5rem;align-items:center}.ssp-hero h1{font-size:clamp(2rem,5vw,3.35rem);line-height:1.1;margin:.55rem 0 1rem;color:#111827}.ssp-hero img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #e5e7eb}.ssp-kicker{color:#b45309;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem}.ssp-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.25rem}.ssp-button{display:inline-flex;align-items:center;justify-content:center;padding:.75rem 1.1rem;border-radius:8px;font-weight:700;text-decoration:none}.ssp-primary{background:var(--amber-d);color:#fff}.ssp-secondary{background:#fff;color:#b45309;border:1px solid #E8821A}.ssp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem}.ssp-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px rgba(17,24,39,.06)}.ssp-card>img{display:block;width:100%;height:190px;object-fit:cover;background:#f3f4f6}.ssp-card-body{padding:1.25rem}.ssp-card h3{font-size:1.08rem;color:#111827;margin:0 0 .65rem}.ssp-link{color:#b45309;font-weight:700;text-decoration:none}.ssp-bg{background:#f9fafb}.ssp-section h2{font-size:clamp(1.45rem,3vw,2.05rem);color:#111827;margin:0 0 .8rem}.ssp-table{overflow-x:auto;border:1px solid #e5e7eb;border-radius:12px;background:#fff}.ssp-table table{width:100%;min-width:760px;border-collapse:collapse}.ssp-table th{background:#111827;color:#fff;text-align:left;padding:.8rem}.ssp-table td{padding:.8rem;border-top:1px solid #e5e7eb;vertical-align:top}.ssp-note{background:#fff7ed;border-left:4px solid #E8821A;padding:1rem 1.2rem;line-height:1.7}.ssp-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}.ssp-checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem;list-style:none;padding:0}.ssp-checklist li{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:1rem}.ssp-steps{counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}.ssp-step{counter-increment:step;border:1px solid #e5e7eb;border-radius:12px;padding:1.2rem;background:#fff}.ssp-step:before{content:counter(step);display:flex;width:2rem;height:2rem;border-radius:50%;align-items:center;justify-content:center;background:#E8821A;color:#fff;font-weight:800;margin-bottom:.7rem}.ssp-faq details{border:1px solid #e5e7eb;border-radius:10px;padding:1rem 1.2rem;margin-bottom:.8rem;background:#fff}.ssp-faq summary{font-weight:700;color:#111827;cursor:pointer}.ssp-faq p{color:#4b5563;line-height:1.7}.ssp-cta{padding:2rem;border-radius:18px;background:linear-gradient(135deg,#111827,#374151);color:#fff}.ssp-cta h2{color:#fff}.ssp-resource{display:flex;align-items:flex-start;gap:1rem;padding:1.2rem;border:1px solid #fed7aa;background:#fff7ed;border-radius:12px}@media(max-width:760px){.ssp-section{padding:3rem 1rem}.ssp-hero{padding:3.25rem 1rem}.ssp-hero-grid,.ssp-two{grid-template-columns:1fr}.ssp-hero img{max-width:420px}.ssp-button{width:100%}.ssp-card>img{height:175px}}
+        `}</style>
 
-      <main style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
-        <h1 style={{"font-size":"clamp(1.8rem,4vw,2.8rem)","font-weight":"800",color:"#111827","margin-bottom":"1.5rem"}}>Stainless Steel Pipe Supplier in India</h1>
-
-        <div style={{display:"flex",gap:"1.5rem","align-items":"flex-start","flex-wrap":"wrap","margin-bottom":"1.5rem"}}>
-          <img
-            src="/img/ss_seamless_pipes.jpeg"
-            alt="Stainless steel pipes for industrial supply"
-            width="274"
-            height="184"
-            loading="eager"
-            decoding="async"
-            style={{"border-radius":"10px",border:"1px solid #e5e7eb","flex-shrink":"0"}}
-          />
-          <p style={{"font-size":"1.05rem",color:"#374151","line-height":"1.8",margin:0,"min-width":"280px",flex:"1"}}>
-            Looking for a stainless steel pipe supplier in India for an industrial or commercial requirement? Creative Metal Industries supplies seamless and welded stainless-steel pipes from Vadodara, Gujarat. Share your required grade, product standard, size, schedule, quantity and delivery destination to request a quotation. Product availability and delivery terms are confirmed for each order.
-          </p>
-        </div>
-
-        <p style={{"font-size":"1rem","color":"#374151","line-height":"1.8","margin-bottom":"1.5rem"}}>
-          For our broader local stainless-steel product range, visit the <a href="/stainless-steel-supplier-vadodara" style={{color:"#E8821A","font-weight":"600"}}>Stainless Steel Supplier in Vadodara</a> page. This page focuses on pipe types, grades, dimensions and the information needed to request a quote.
-        </p>
-
-        <h2 style={H2}>Stainless Steel Pipe Supply in India</h2>
-        <p style={{"font-size":"1rem",color:"#374151","line-height":"1.8","margin-bottom":"1rem"}}>
-          Based in Vadodara, Gujarat, Creative Metal Industries supplies stainless-steel pipes to industrial and commercial buyers. Send your project specification and delivery destination for an order-specific quotation. Product availability, documentation and delivery terms are confirmed for each requirement.
-        </p>
-
-        <div style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"10px",padding:"1.5rem","margin-bottom":"2rem"}}>
-          <h3 style={{"font-size":"1.05rem","font-weight":"600",color:"#111827","margin-bottom":"1rem"}}>Details to Include in Your Pipe Enquiry</h3>
-          <div style={{"display":"grid","grid-template-columns":"repeat(auto-fit,minmax(240px,1fr))",gap:"1rem"}}>
-            {[
-              {title:"Pipe type",desc:"Specify seamless or welded as required by the project"},
-              {title:"Grade",desc:"Provide the grade designation from your material specification"},
-              {title:"Dimensions",desc:"Include nominal size, schedule or wall thickness, and length"},
-              {title:"Product standard",desc:"Name the governing ASTM or other project specification"},
-              {title:"Quantity",desc:"State the number of lengths or required total quantity"},
-              {title:"Documentation",desc:"List MTC, inspection and testing requirements for confirmation"},
-              {title:"Delivery",desc:"Provide delivery destination and requested date"},
-              {title:"Processing",desc:"Mention end finish or any required processing"},
-            ].map(item => (
-              <div style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"8px",padding:"1rem"}}>
-                <h4 style={{"font-size":"0.9rem","font-weight":"600",color:"#111827","margin-bottom":"0.35rem"}}>✓ {item.title}</h4>
-                <p style={{"font-size":"0.82rem",color:"#6b7280",margin:0,"line-height":"1.5"}}>{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <h2 style={H2}>SS Pipe Grades and Product Specifications</h2>
-        <p style={{"font-size":"1rem",color:"#374151","line-height":"1.8","margin-bottom":"1.5rem"}}>
-          Our pipe range covers austenitic and duplex stainless-steel grades. Confirm the exact grade, standard, dimensions and documentation against your purchase specification before placing an order.
-        </p>
-
-        <h3 style={{"font-size":"1.15rem","font-weight":"700",color:"#111827",margin:"1.75rem 0 0.75rem"}}>SS Pipe Grades</h3>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1.5rem"}}>
-          We supply stainless-steel pipe grades including <strong>SS 304, 304L, 316, 316L, 317L, 321, 310S, 347 and 904L</strong>, plus Duplex 2205 and Super Duplex 2507. Confirm the requested grade, pipe standard and availability against your project specification.
-        </p>
-
-        <h2 style={H2}>SS Pipe Sizes and Schedules</h2>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1rem"}}>
-          Enquiries can cover pipe sizes from 6NB to 600NB and schedules from SCH 5S to XXS. Confirm the size, wall thickness or schedule, length and end preparation required for your project; availability depends on the specific order.
-        </p>
-        <ul style={{"font-size":"0.9rem",color:"#374151","line-height":"1.8","margin-bottom":"1.5rem","padding-left":"1.5rem"}}>
-          <li><strong>SCH 5S:</strong> Extra light wall for low-pressure service</li>
-          <li><strong>SCH 10S:</strong> Light wall for chemical plants</li>
-          <li><strong>SCH 40S:</strong> Standard wall for general industrial piping</li>
-          <li><strong>SCH 80S:</strong> Extra strong for higher pressures</li>
-          <li><strong>SCH 160:</strong> Heavy wall for high-pressure service</li>
-          <li><strong>XXS:</strong> Double extra strong for extreme pressure</li>
-        </ul>
-
-        <h2 style={H2}>Standards and Documentation</h2>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1.5rem"}}>
-          Our product range references ASTM A312 for austenitic stainless-steel pipe and ASTM A790 for duplex pipe. Identify the governing specification in your enquiry and ask the sales team to confirm the standard and supporting documents for your requested product.
-        </p>
-
-        <h3 style={{"font-size":"1.15rem","font-weight":"700",color:"#111827",margin:"1.75rem 0 0.75rem"}}>Material Test Certificates and Inspection Requirements</h3>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1rem"}}>
-          We can review Mill Test Certificate (MTC), inspection and testing requirements against the requested material and order. Include the required certificate type and inspection scope in your RFQ so the team can confirm applicable documentation.
-        </p>
-        <ul style={{"font-size":"0.9rem",color:"#374151","line-height":"1.8","margin-bottom":"2rem","padding-left":"1.5rem"}}>
-          <li>Grade and heat/lot identification, where applicable</li>
-          <li>Product standard and dimensional requirements</li>
-          <li>Required chemical and mechanical test documentation</li>
-          <li>Inspection and testing scope required by the order</li>
-        </ul>
-
-        <h2 style={H2}>SS 304 and SS 316L Pipe Information</h2>
-        
-        <h3 style={{"font-size":"1.15rem","font-weight":"700",color:"#111827",margin:"1.75rem 0 0.75rem"}}>SS 304 Stainless Steel Pipe</h3>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1.5rem"}}>
-          <strong>SS 304</strong> (UNS S30400) is an austenitic stainless-steel grade containing chromium and nickel. It is commonly specified for general service, food processing and dairy equipment. Check the project specification and operating conditions before selecting it for a particular application.
-        </p>
-
-        <h3 style={{"font-size":"1.15rem","font-weight":"700",color:"#111827",margin:"1.75rem 0 0.75rem"}}>SS 316L Stainless Steel Pipe</h3>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"2rem"}}>
-          <strong>SS 316L</strong> (UNS S31603) is a low-carbon austenitic grade containing molybdenum. It is commonly considered for applications where corrosion resistance and welded fabrication are relevant. Suitability depends on the actual process environment, applicable standard and project design; confirm material selection with the responsible engineer.
-        </p>
-
-        <h2 style={H2}>304 vs 316 Stainless Steel Pipe</h2>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1rem"}}>
-          The choice between <strong>304 vs 316 stainless steel</strong> is one of the most common material selection decisions. Here's a detailed comparison:
-        </p>
-
-        <div style={{overflow:"auto",border:"1px solid #e5e7eb","border-radius":"10px","margin-bottom":"1.5rem"}}>
-          <table style={{width:"100%","border-collapse":"collapse","font-size":"0.85rem","min-width":"640px"}}>
-            <thead>
-              <tr style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)",color:"#fff"}}>
-                {GRADE_COMPARE[0].map(h => <th style={{padding:"0.7rem 1rem","text-align":h==="Property"?"left":"center"}}>{h}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {GRADE_COMPARE.slice(1).map((r,i) => (
-                <tr style={{background:i%2===0?"#fff":"#f9fafb"}}>
-                  <td style={{padding:"0.6rem 1rem","font-weight":"600"}}>{r[0]}</td>
-                  <td style={{padding:"0.6rem 1rem","text-align":"center"}}>{r[1]}</td>
-                  <td style={{padding:"0.6rem 1rem","text-align":"center"}}>{r[2]}</td>
-                  <td style={{padding:"0.6rem 1rem","text-align":"center"}}>{r[3]}</td>
-                  <td style={{padding:"0.6rem 1rem","text-align":"center"}}>{r[4]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div style={{background:"#eff6ff","border-left":"4px solid #3b82f6",padding:"1rem","border-radius":"6px","margin-bottom":"2rem"}}>
-          <p style={{margin:0,color:"#1e3a8a","font-size":"0.9rem","line-height":"1.7"}}>
-            <strong>Material selection:</strong> Select a grade against the operating environment, design code and purchase specification. SS 316/316L is often considered for chloride-containing service, but suitability must be confirmed for the actual conditions. Specify low-carbon grades such as 304L or 316L when required by the project standard and fabrication procedure.
-          </p>
-        </div>
-
-        <h2 style={H2}>Seamless vs Welded Pipe: Project Requirements</h2>
-        
-        <h3 style={{"font-size":"1.15rem","font-weight":"700",color:"#111827",margin:"1.75rem 0 0.75rem"}}>Seamless Stainless Steel Pipe</h3>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1.5rem"}}>
-          Seamless pipe is produced without a longitudinal weld seam. Where a seamless product is required, specify the grade, applicable standard and dimensions in the RFQ. Pressure suitability depends on the complete design, including material, wall thickness, temperature and governing code.
-        </p>
-
-        <h3 style={{"font-size":"1.15rem","font-weight":"700",color:"#111827",margin:"1.75rem 0 0.75rem"}}>Welded Stainless Steel Pipe</h3>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1.5rem"}}>
-          Welded pipe is formed from stainless-steel strip or coil and joined along a longitudinal seam. Specify the required product standard, manufacturing type, grade and inspection requirements. Confirm that the selected product is permitted by the project design and service conditions.
-        </p>
-
-        <div style={{overflow:"auto",border:"1px solid #e5e7eb","border-radius":"10px","margin-bottom":"2rem"}}>
-          <table style={{width:"100%","border-collapse":"collapse","font-size":"0.88rem","min-width":"600px"}}>
-            <thead>
-              <tr style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)",color:"#fff"}}>
-                {SEAMLESS_VS_WELDED[0].map(h => <th style={{padding:"0.7rem 1rem","text-align":"left"}}>{h}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {SEAMLESS_VS_WELDED.slice(1).map((r,i) => (
-                <tr style={{background:i%2===0?"#fff":"#f9fafb"}}>
-                  <td style={{padding:"0.6rem 1rem","font-weight":"600","white-space":"nowrap"}}>{r[0]}</td>
-                  <td style={{padding:"0.6rem 1rem"}}>{r[1]}</td>
-                  <td style={{padding:"0.6rem 1rem"}}>{r[2]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <h2 style={H2}>Industries and Applications</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(250px,1fr))",gap:"1rem","margin-bottom":"2rem"}}>
-          {[
-            {icon:"🧪",name:"Chemical Processing",desc:"Reactors, process piping, heat exchangers handling acids and corrosive chemicals"},
-            {icon:"🍶",name:"Food & Beverage",desc:"Hygienic piping for dairy, breweries, beverage processing facilities in the food industry"},
-            {icon:"💊",name:"Pharmaceutical",desc:"WFI, purified water, CIP/SIP systems requiring high purity (typically 316L electropolished)"},
-            {icon:"🛢️",name:"Oil & Gas",desc:"Process piping, instrumentation tubing, offshore platforms, refineries"},
-            {icon:"💧",name:"Water Treatment",desc:"Desalination plants, water distribution, wastewater treatment systems"},
-            {icon:"🏗️",name:"Construction",desc:"Structural applications, handrails, architectural facades contributing to industrial growth"},
-            {icon:"⚡",name:"Power Generation",desc:"Boiler tubes, steam piping, condenser tubes, heat recovery systems"},
-            {icon:"🚗",name:"Automotive",desc:"Exhaust systems, catalytic converters, fuel lines, emissions control"},
-            {icon:"🌊",name:"Marine",desc:"Seawater piping, ballast systems, deck equipment, offshore structures providing long service life"},
-          ].map(ind => (
-            <div style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"10px",padding:"1.25rem"}}>
-              <span style={{"font-size":"1.5rem"}}>{ind.icon}</span>
-              <h3 style={{"font-size":"0.92rem","font-weight":"700",color:"#111827",margin:"0.5rem 0 0.25rem"}}>{ind.name}</h3>
-              <p style={{"font-size":"0.84rem",color:"#6b7280",margin:0,"line-height":"1.5"}}>{ind.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        <h2 style={H2}>Request a Quote for Stainless Steel Pipes</h2>
-        <p style={{"font-size":"1rem",color:"#374151","line-height":"1.8","margin-bottom":"1rem"}}>
-          To receive an accurate, complete quotation from a <strong>stainless steel pipe supplier</strong>, provide the following information in your Request for Quotation (RFQ):
-        </p>
-
-        <div style={{background:"#fff7ed",border:"1px solid #fed7aa","border-radius":"10px",padding:"1.5rem 2rem","margin-bottom":"2rem"}}>
-          <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(260px,1fr))",gap:"0.5rem"}}>
-            {[
-              "Material grade (e.g., TP304, TP316L, TP321)",
-              "Seamless or welded pipe",
-              "Nominal pipe size (e.g., 2 inch NB, 100NB)",
-              "Schedule or wall thickness (e.g., SCH 40S, SCH 80S)",
-              "Length required (random length, fixed 6m, or cut-to-length)",
-              "Quantity (number of pieces or total length in meters)",
-              "ASTM/ASME specification (e.g., ASTM A312, ASTM A790)",
-              "Surface finish (pickled & passivated, bright annealed, polished)",
-              "End connection (plain end, beveled, threaded NPT/BSP)",
-              "Mill Test Certificate (MTC) requirement (EN 10204 3.1 or 3.2)",
-              "Third-party inspection (specify agency: DNV, TUV, SGS, etc.)",
-              "Delivery location (city, state, country)",
-              "Required delivery date",
-              "Shipping terms/Incoterms (EXW, FOB, CIF, DDP, etc.)",
-            ].map(item => (
-              <div style={{display:"flex","align-items":"start"}}>
-                <span style={{color:"#ea580c","font-weight":"bold","margin-right":"0.5rem","flex-shrink":"0"}}>✓</span>
-                <span style={{"font-size":"0.88rem",color:"#431407"}}>{item}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <p style={{"font-size":"0.88rem",color:"#6b7280","line-height":"1.7","margin-bottom":"2rem"}}>
-          Include complete technical and delivery details to help the team review your requirement. Pricing, lead time and order terms are confirmed in the quotation.
-        </p>
-
-
-        <h2 style={H2}>Why Enquire with Creative Metal Industries</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(240px,1fr))",gap:"1rem","margin-bottom":"2rem"}}>
-          {[
-            {icon:"📍",title:"Vadodara Location",desc:"Creative Metal Industries is based in Vadodara, Gujarat. Contact the team to confirm the relevant office or godown/yard location."},
-            {icon:"🧰",title:"Pipe Product Range",desc:"We supply stainless-steel seamless and welded pipes; confirm the type and dimensions for your order."},
-            {icon:"📋",title:"Specification-Led Enquiry",desc:"Submit grade, product standard, dimensions, quantity and documentation requirements."},
-            {icon:"☎️",title:"Contact the Sales Team",desc:"Request a quote by telephone, WhatsApp or the website enquiry form."},
-          ].map(benefit => (
-            <div style={{display:"flex","align-items":"start",gap:"0.75rem"}}>
-              <span style={{"font-size":"1.5rem","flex-shrink":"0"}}>{benefit.icon}</span>
-              <div>
-                <h3 style={{"font-size":"0.9rem","font-weight":"600",color:"#111827",margin:"0 0 0.25rem"}}>{benefit.title}</h3>
-                <p style={{"font-size":"0.82rem",color:"#6b7280",margin:0,"line-height":"1.5"}}>{benefit.desc}</p>
+        <section class="ssp-hero">
+          <div class="ssp-wrap ssp-hero-grid">
+            <div>
+              <div class="ssp-kicker">National · industrial · specification-led pipe enquiries</div>
+              <h1>Stainless Steel Pipe Supplier in India</h1>
+              <p class="ssp-muted">Creative Metal Industries handles enquiries for seamless and welded stainless steel pipes for industrial requirements in India. Send the pipe type, grade, product standard, dimensions, quantity, inspection and documentation requirements, and delivery destination for an order-specific quotation.</p>
+              <div class="ssp-actions">
+                <a class="ssp-button ssp-primary" href="/#contact">Request a Stainless Steel Pipe Quotation</a>
+                <a class="ssp-button ssp-secondary" href="tel:+919998280619">Call +91 99982 80619</a>
+                <a class="ssp-button ssp-secondary" href="https://wa.me/919998280619?text=Hello%2C%20I%20need%20a%20stainless%20steel%20pipe%20quotation." target="_blank" rel="noopener noreferrer">WhatsApp RFQ</a>
               </div>
             </div>
-          ))}
-        </div>
-
-        <h2 style={H2}>Frequently Asked Questions — SS Pipe Supplier</h2>
-        <div style={{display:"flex","flex-direction":"column",gap:"0.75rem","margin-bottom":"3rem"}}>
-          {FAQs.map(f => (
-            <details style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"10px",padding:"1rem 1.25rem"}}>
-              <summary style={{"font-weight":"700","font-size":"0.92rem",color:"#111827",cursor:"pointer"}}>{f.q}</summary>
-              <p style={{"font-size":"0.88rem",color:"#374151","line-height":"1.7","margin-top":"0.6rem","margin-bottom":0}}>{f.a}</p>
-            </details>
-          ))}
-        </div>
-
-        <div style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)","border-radius":"12px",padding:"2.5rem","text-align":"center"}}>
-          <h2 style={{color:"#fff","font-size":"1.4rem","font-weight":"800","margin-bottom":"0.75rem"}}>Request a Stainless Steel Pipe Quote</h2>
-          <p style={{color:"rgba(255,255,255,0.9)","margin-bottom":"1.5rem"}}>Ready to source stainless steel pipes? Contact us with your requirements—grade, size, schedule, quantity, applicable standards, and delivery location.</p>
-          <div style={{display:"flex",gap:"1rem","justify-content":"center","flex-wrap":"wrap"}}>
-            <a href="tel:+919998280619" style={{background:"#fff",color:"#E8821A","font-weight":"800",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>📞 +91 99982 80619</a>
-            <a href="https://wa.me/919998280619" target="_blank" rel="noopener" style={{background:"#25D366",color:"#fff","font-weight":"800",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>💬 WhatsApp</a>
-            <a href="/#contact" style={{background:"rgba(255,255,255,0.15)",color:"#fff",border:"2px solid rgba(255,255,255,0.5)","font-weight":"700",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>Send Enquiry →</a>
+            <img src="/products/items/ss-seamless-pipe.jpg" width="800" height="600" alt="Stainless steel pipes for an industrial quotation" fetchpriority="high" decoding="async" />
           </div>
-        </div>
+        </section>
 
-        <h2 style={{...H2,margin:"3rem 0 1rem"}}>Related Stainless Steel Pipe Resources</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(220px,1fr))",gap:"0.75rem","margin-bottom":"2rem"}}>
-          {[
-            {href:"/stainless-steel-supplier-vadodara",label:"Stainless Steel Supplier in Vadodara"},
-            {href:"/ss-304-316l-pipe-supplier-india",label:"SS 304 & 316L Pipe Supplier India"},
-            {href:"/ss-seamless-pipe-supplier-india",label:"SS Seamless Pipe Supplier India"},
-            {href:"/ss-321-pipe-supplier-india",label:"SS 321 Pipe Supplier India"},
-            {href:"/ss-310-pipe-supplier-india",label:"SS 310 Pipe Supplier India"},
-            {href:"/duplex-steel-supplier-vadodara",label:"Duplex 2205 Supplier India"},
-          ].map(l => (
-            <a href={l.href} style={{background:"#fff8f0",border:"1px solid #fde8cc","border-radius":"8px",padding:"0.85rem 1rem","font-size":"0.88rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label} →</a>
-          ))}
-        </div>
+        <section class="ssp-section" aria-labelledby="types-heading">
+          <div class="ssp-wrap">
+            <h2 id="types-heading">Stainless Steel Pipe Types</h2>
+            <p class="ssp-muted">Choose the construction required by the applicable purchase specification and engineering design. These cards route to available specialist information; they do not represent current stock.</p>
+            <div class="ssp-grid">
+              <For each={PIPE_TYPES}>{(type) => (
+                <article class="ssp-card">
+                  <img src={type.image} width={type.width} height={type.height} alt={type.alt} loading="lazy" decoding="async" />
+                  <div class="ssp-card-body">
+                    <h3>{type.title}</h3><p class="ssp-muted">{type.body}</p>
+                    <a class="ssp-link" href={type.href}>{type.link} →</a>
+                    <div class="ssp-actions"><a class="ssp-button ssp-secondary" href={`https://wa.me/919998280619?text=Hello%2C%20please%20quote%20${type.enquiry}.`} target="_blank" rel="noopener noreferrer">Enquire about this pipe type</a></div>
+                  </div>
+                </article>
+              )}</For>
+            </div>
+            <p class="ssp-muted">For broader local enquiries across sheets, plates, fittings, flanges and bars, use the <a class="ssp-link" href="/stainless-steel-supplier-vadodara">stainless steel supplier in Vadodara</a> page.</p>
+          </div>
+        </section>
 
-        <RelatedPages currentPath="/ss-pipe-supplier" />
-      </main>
-      <footer style={{background:"#111827",color:"#9ca3af",padding:"2rem 1.5rem","text-align":"center","font-size":"0.82rem"}}><p><strong style={{color:"#fff"}}>Creative Metal Industries</strong> — stainless-steel pipe enquiries | <a href="/stainless-steel-supplier-vadodara" style={{color:"#E8821A"}}>Stainless steel products in Vadodara</a></p></footer>
+        <section class="ssp-section ssp-bg" aria-labelledby="grades-heading">
+          <div class="ssp-wrap">
+            <h2 id="grades-heading">Stainless Steel Pipe Grades and Specifications</h2>
+            <p class="ssp-muted">ASTM A312/A312M covers applicable seamless, straight-seam welded and heavily cold-worked austenitic stainless steel pipe. ASTM A790/A790M covers applicable seamless and straight-seam welded ferritic/austenitic stainless steel pipe. Use the edition and supplementary requirements specified by the purchaser.</p>
+            <div class="ssp-table"><table><thead><tr><th>Pipe family</th><th>Grade references</th><th>Product standard</th><th>Procurement context</th></tr></thead><tbody><For each={GRADE_ROWS}>{(row) => <tr><td>{row[0]}</td><td><strong>{row[1]}</strong></td><td>{row[2]}</td><td>{row[3]}</td></tr>}</For></tbody></table></div>
+            <p class="ssp-muted"><small>Grade references are not a stock list. Confirm the exact designation, standard edition, pipe construction, dimensions, condition, documents and current availability for the order.</small></p>
+          </div>
+        </section>
+
+        <section class="ssp-section" aria-labelledby="dimensions-heading">
+          <div class="ssp-wrap">
+            <h2 id="dimensions-heading">Stainless Steel Pipe Sizes, Schedules and Wall Thickness</h2>
+            <div class="ssp-two">
+              <div><h3>Nominal size and outside diameter</h3><p class="ssp-muted">NPS or NB is a nominal designation. For most sizes it is not the measured outside diameter. State the governing dimensional standard and do not substitute an OD-only tube requirement for an NPS pipe requirement.</p></div>
+              <div><h3>Schedule and wall thickness</h3><p class="ssp-muted">A schedule is a dimensional wall-thickness series associated with an NPS. State the schedule when specified, or provide the required nominal or minimum wall thickness and tolerance basis.</p></div>
+            </div>
+            <p class="ssp-note"><strong>Schedule is not a pressure rating.</strong> Allowable pressure requires engineering calculation using material grade and allowable stress, actual dimensions and tolerances, temperature, corrosion and mechanical allowances, joining or weld factors, service conditions and the governing design code.</p>
+            <p class="ssp-muted">ASME B36.19M is commonly referenced for stainless steel pipe dimensions. ASME B36.10M may be applicable where the purchase specification calls for dimensions covered there. Confirm the applicable edition and dimensional designation rather than inferring availability from a chart.</p>
+            <div class="ssp-resource"><span aria-hidden="true">📐</span><div><strong>Existing dimensional reference</strong><p class="ssp-muted">The company’s <a class="ssp-link" href="/products#ss-pipe-schedule-chart">stainless steel pipe dimensional reference</a> contains an SS pipe wall-thickness chart. Treat it as a purchasing aid only and verify values against the applicable current ASME dimensional standard and purchase specification.</p></div></div>
+          </div>
+        </section>
+
+        <section class="ssp-section ssp-bg" aria-labelledby="comparison-heading">
+          <div class="ssp-wrap">
+            <h2 id="comparison-heading">Seamless vs Welded Stainless Steel Pipe</h2>
+            <p class="ssp-muted">The appropriate route is determined by the governing product standard, piping class, engineering design, dimensions, service and inspection requirements—not by a blanket claim that one construction is always superior.</p>
+            <div class="ssp-table"><table><thead><tr><th>Factor</th><th>Seamless pipe</th><th>Welded pipe</th></tr></thead><tbody><For each={COMPARISON}>{(row) => <tr><td><strong>{row[0]}</strong></td><td>{row[1]}</td><td>{row[2]}</td></tr>}</For></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="ssp-section" aria-labelledby="selection-heading">
+          <div class="ssp-wrap">
+            <h2 id="selection-heading">Choosing the Appropriate Stainless Steel Pipe Grade</h2>
+            <p class="ssp-muted">Start with the project material specification and service environment. Consider fluid chemistry, chloride concentration, temperature, pressure design, flow, crevices, cleaning media, fabrication, welding, heat treatment, mechanical loads and the applicable code. Do not substitute grades without purchaser and engineering approval.</p>
+            <div class="ssp-grid">
+              <article class="ssp-card-body ssp-card"><h3>304 / 304L</h3><p class="ssp-muted">Common austenitic grades for many general fabrication and process services. The low-carbon variant may be selected where welding and sensitization control are relevant.</p></article>
+              <article class="ssp-card-body ssp-card"><h3>316 / 316L</h3><p class="ssp-muted">Molybdenum-bearing grades often considered for improved pitting resistance, but not universally suitable for seawater or all chloride exposure.</p></article>
+              <article class="ssp-card-body ssp-card"><h3>Duplex families</h3><p class="ssp-muted">Different strength, fabrication and corrosion considerations apply. Specify the exact UNS designation and obtain project-specific materials approval.</p></article>
+            </div>
+            <p><a class="ssp-link" href="/ss-304-316l-pipe-supplier-india">Review SS 304/304L and 316/316L pipe procurement distinctions →</a></p>
+          </div>
+        </section>
+
+        <section class="ssp-section ssp-bg" aria-labelledby="price-heading">
+          <div class="ssp-wrap">
+            <h2 id="price-heading">Stainless Steel Pipe Price and Quotation Factors</h2>
+            <p class="ssp-muted">An SS pipe price per kg or per length depends on the exact order. Grade and alloy surcharge, seamless or welded route, NPS or OD, wall thickness, schedule, length, quantity, surface and end finish, testing, documentation, inspection, packing, taxes and freight can all affect the quotation.</p>
+            <p class="ssp-note">No fixed market price, discount, ready-stock quantity, dispatch time or guaranteed delivery is published here. Request a current quotation that identifies the offered product, commercial basis and delivery arrangement.</p>
+          </div>
+        </section>
+
+        <section class="ssp-section" aria-labelledby="documents-heading">
+          <div class="ssp-wrap">
+            <h2 id="documents-heading">Material Test Certificates and Inspection Requirements</h2>
+            <p class="ssp-muted">List document and inspection clauses in the RFQ before ordering. Depending on the offered product and purchase specification, buyers may request a material certificate type, heat or lot traceability, chemical and mechanical test records, hydrostatic or permitted nondestructive electric test records, weld examination, PMI, third-party inspection, marking and packing requirements.</p>
+            <p class="ssp-note">These are purchaser requirements to state—not universal CMI guarantees. The quotation must confirm which certificates, tests, traceability and inspection arrangements apply to the offered pipe.</p>
+          </div>
+        </section>
+
+        <section class="ssp-section ssp-bg" aria-labelledby="applications-heading">
+          <div class="ssp-wrap">
+            <h2 id="applications-heading">Industrial Applications</h2>
+            <p class="ssp-muted">Stainless steel pipe may be specified in chemical and process plants, food and beverage systems, pharmaceutical facilities, water treatment, power and utilities, oil and gas facilities, general engineering and fabrication. Suitability depends on the actual service, design code and project material specification.</p>
+            <ul class="ssp-checklist"><li>Chemical and process piping</li><li>Food and beverage systems</li><li>Pharmaceutical and utility systems</li><li>Water-treatment projects</li><li>Power and industrial maintenance</li><li>General engineering and fabrication</li></ul>
+          </div>
+        </section>
+
+        <section class="ssp-section" aria-labelledby="order-heading">
+          <div class="ssp-wrap">
+            <h2 id="order-heading">How to Order Stainless Steel Pipes</h2>
+            <div class="ssp-steps">
+              <div class="ssp-step"><strong>Define the pipe</strong><p class="ssp-muted">Seamless or welded, exact grade, product standard and edition.</p></div>
+              <div class="ssp-step"><strong>Define dimensions</strong><p class="ssp-muted">NPS/NB or OD, schedule or wall, tolerance basis, length and ends.</p></div>
+              <div class="ssp-step"><strong>Define quantity</strong><p class="ssp-muted">Pieces, total length or weight basis, plus any cutting requirement.</p></div>
+              <div class="ssp-step"><strong>Define compliance</strong><p class="ssp-muted">Certificates, tests, inspection, marking and project clauses.</p></div>
+              <div class="ssp-step"><strong>Define logistics</strong><p class="ssp-muted">Delivery city/postcode or destination port and requested date.</p></div>
+            </div>
+            <p class="ssp-muted">Review the quotation to ensure it explicitly confirms the offered grade and pipe form, standard, dimensions, source where required, documentation, current availability, lead time, commercial terms and delivery arrangement.</p>
+          </div>
+        </section>
+
+        <section class="ssp-section ssp-bg ssp-faq" aria-labelledby="faq-heading">
+          <div class="ssp-wrap" style="max-width:820px"><h2 id="faq-heading">Frequently Asked Questions</h2><For each={FAQS}>{(faq) => <details><summary>{faq.q}</summary><p>{faq.a}</p></details>}</For></div>
+        </section>
+
+        <section class="ssp-section" aria-labelledby="quote-heading">
+          <div class="ssp-wrap ssp-cta">
+            <h2 id="quote-heading">Request a Stainless Steel Pipe Quotation</h2>
+            <p>Send the pipe type, grade, product-standard edition, nominal size or OD, schedule or wall thickness, length, quantity, ends, inspection and documentation requirements, and delivery destination.</p>
+            <div class="ssp-actions">
+              <a class="ssp-button ssp-primary" href="/#contact">Open the enquiry form</a>
+              <a class="ssp-button ssp-secondary" href="tel:+919998280619">Call sales</a>
+              <a class="ssp-button ssp-secondary" href="https://wa.me/919998280619?text=Hello%2C%20please%20quote%20stainless%20steel%20pipe.%20Type%3A%20%0AGrade%3A%20%0AStandard%3A%20%0ANPS%20or%20OD%3A%20%0ASchedule%20or%20wall%3A%20%0ALength%3A%20%0AQuantity%3A%20%0AEnds%3A%20%0AInspection%2Fdocuments%3A%20%0ADelivery%20destination%3A%20" target="_blank" rel="noopener noreferrer">Send RFQ on WhatsApp</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="ssp-section ssp-bg" aria-labelledby="specialists-heading">
+          <div class="ssp-wrap"><h2 id="specialists-heading">Specialist Stainless and Duplex Pipe Pages</h2><div class="ssp-grid">
+            <a class="ssp-card-body ssp-card ssp-link" href="/ss-seamless-pipe-supplier-india">Stainless steel seamless pipe requirements</a>
+            <a class="ssp-card-body ssp-card ssp-link" href="/ss-304-316l-pipe-supplier-india">SS 304, 304L, 316 and 316L pipe enquiries</a>
+            <a class="ssp-card-body ssp-card ssp-link" href="/ss-310-pipe-supplier-india">SS 310 and 310S pipe enquiries</a>
+            <a class="ssp-card-body ssp-card ssp-link" href="/ss-321-pipe-supplier-india">SS 321 pipe enquiries</a>
+            <a class="ssp-card-body ssp-card ssp-link" href="/duplex-steel-supplier-vadodara">Duplex 2205 product enquiries</a>
+            <a class="ssp-card-body ssp-card ssp-link" href="/super-duplex-2507-pipe-supplier">Super Duplex 2507 pipe enquiries</a>
+          </div></div>
+        </section>
+      </PageLayout>
     </>
   );
 }

@@ -1,7 +1,9 @@
 import { MetaProvider, Title, Meta, Link } from "@solidjs/meta";
-import { Router } from "@solidjs/router";
+import { SocialImage } from "./components/SocialImage";
+import { Router, useLocation } from "@solidjs/router";
 import { FileRoutes } from "@solidjs/start/router";
-import { Suspense } from "solid-js";
+import { onCleanup, onMount, Suspense } from "solid-js";
+import { initializeAnalytics, installContactIntentTracking } from "./lib/enquiry-tracking";
 import "./app.css";
 
 // ── Public site IDs, injected at build time ──────────────────
@@ -12,27 +14,25 @@ const GA4_ID = import.meta.env.VITE_GA4_ID;
 const GSC_VERIFICATION = import.meta.env.VITE_GSC_VERIFICATION;
 
 export default function App() {
+  let removeContactTracking: undefined | (() => void);
+  onMount(() => {
+    initializeAnalytics(GA4_ID);
+    removeContactTracking = installContactIntentTracking();
+  });
+  onCleanup(() => removeContactTracking?.());
+
   return (
     <Router
       root={(props) => (
         <MetaProvider>
           {/* charset + viewport live in entry-server.tsx (the document shell).
               Declaring them here as well produced two of each on every page. */}
-          <Title>Creative Metal Industries | SS Pipes, Plates &amp; Fittings Manufacturer — Vadodara</Title>
+          <Title>Creative Metal Industries | Industrial Metal Supplier in Vadodara</Title>
 
           {/* ── Google Search Console Verification ────────────── */}
           {/* Set VITE_GSC_VERIFICATION in .env to emit this tag */}
           {GSC_VERIFICATION && (
             <Meta name="google-site-verification" content={GSC_VERIFICATION} />
-          )}
-
-          {/* ── Google Analytics (GA4) ────────────────────────── */}
-          {/* Set VITE_GA4_ID in .env (e.g. G-ABC1234XYZ) to enable */}
-          {GA4_ID && (
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} />
-          )}
-          {GA4_ID && (
-            <script innerHTML={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}');`} />
           )}
 
           {/* ── Favicons ──────────────────────────────────────── */}
@@ -59,13 +59,9 @@ export default function App() {
               omitted: X falls back to og:title / og:description, which are
               page-specific and therefore more accurate. */}
           <Meta property="og:site_name"   content="Creative Metal Industries" />
-          <Meta property="og:image"       content="https://www.creativemetalind.com/og-image.jpg" />
-          <Meta property="og:image:width"  content="1200" />
-          <Meta property="og:image:height" content="630" />
-          <Meta property="og:image:alt"   content="Creative Metal Industries logo" />
+          <SocialImage pathname={useLocation().pathname} />
           <Meta property="og:locale"      content="en_IN" />
           <Meta name="twitter:card"        content="summary_large_image" />
-          <Meta name="twitter:image"       content="https://www.creativemetalind.com/og-image.jpg" />
 
           {/* ── JSON-LD WebSite schema ──────────────────────────────────────
               No potentialAction/SearchAction: it previously pointed at
@@ -137,15 +133,6 @@ export default function App() {
             "email": "creativemetalind@gmail.com",
             "image": "https://www.creativemetalind.com/og-image.jpg",
             "logo": "https://www.creativemetalind.com/logo_cmi.png",
-            "priceRange": "₹₹₹",
-            "currenciesAccepted": "INR",
-            "paymentAccepted": "Cash, Bank Transfer, NEFT, RTGS, Cheque, LC",
-            "foundingDate": "2012",
-            "numberOfEmployees": {
-              "@type": "QuantitativeValue",
-              "minValue": 5,
-              "maxValue": 10
-            },
             "address": {
               "@type": "PostalAddress",
               "streetAddress": "F-3, 1st Floor, Loha Bhavan, Lakkadpitha Road, Sultanpura",
@@ -154,25 +141,6 @@ export default function App() {
               "postalCode": "390001",
               "addressCountry": "IN"
             },
-            "geo": {
-              "@type": "GeoCoordinates",
-              "latitude": 22.2964094,
-              "longitude": 73.205506
-            },
-            "hasMap": "https://maps.google.com/?cid=1860157997206534869",
-            "openingHoursSpecification": [
-              {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-                "opens": "09:00",
-                "closes": "19:00"
-              }
-            ],
-            "areaServed": [
-              { "@type": "City", "name": "Vadodara" },
-              { "@type": "State", "name": "Gujarat" },
-              { "@type": "Country", "name": "India" }
-            ],
             "knowsAbout": [
               "Stainless Steel Pipes",
               "Carbon Steel Plates",

@@ -1,5 +1,6 @@
 import { Title, Meta, Link } from "@solidjs/meta";
-import { createSignal, For, Show, onMount } from "solid-js";
+import { useLocation } from "@solidjs/router";
+import { createEffect, onCleanup, createSignal, For, Show, onMount } from "solid-js";
 import "./products.css";
 
 // ── Types ─────────────────────────────────────────────────────
@@ -491,6 +492,19 @@ const TABS = [
 
 export default function ProductsPage() {
   const [tab, setTab] = createSignal("ms-angle");
+  const location = useLocation();
+  const [interactive, setInteractive] = createSignal(false);
+  let chart!: HTMLElement;
+  onMount(() => setInteractive(true));
+  createEffect(() => {
+    if (location.hash !== "#ss-pipe-schedule-chart") return;
+    setTab("ss-pipe");
+    const frame = requestAnimationFrame(() => {
+      chart.focus({ preventScroll: true });
+      chart.scrollIntoView();
+    });
+    onCleanup(() => cancelAnimationFrame(frame));
+  });
   return (
     <>
       <Title>Steel &amp; Mild Steel Products, Supplier &amp; Weight Charts | CMI</Title>
@@ -538,7 +552,7 @@ export default function ProductsPage() {
         <div class="container">
           <a href="/" class="pt-back">← Back to Home</a>
           <h1>Steel &amp; Mild Steel Products — Pipes, Plates, Structural &amp; Bars</h1>
-          <p>Creative Metal Industries is a complete <strong>mild steel supplier</strong> in Vadodara — this is our full range of <strong>mild steel products</strong> and stainless, carbon, alloy and exotic-alloy steel, with size &amp; weight reference charts for every section.</p>
+          <p>Browse selected mild-steel, stainless, carbon, alloy and specialty-metal product references. Dimensions and theoretical weights are purchasing aids; confirm the governing standard, grade, tolerances and order-specific availability before procurement.</p>
         </div>
       </header>
 
@@ -548,10 +562,10 @@ export default function ProductsPage() {
           <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827","margin-bottom":"1.5rem","text-align":"center"}}>Browse Our Product Range</h2>
           <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(240px,1fr))",gap:"1rem","margin-bottom":"2rem"}}>
             {[
-              {href:"/ss-seamless-pipe-supplier-india", icon:"🛢️", title:"SS Seamless Pipe", desc:"ASTM A312 — 304, 316L, 321, Duplex. 6NB–600NB."},
-              {href:"/ss-304-316l-pipe-supplier-india", icon:"⚙️", title:"SS 304 / 316L Pipe", desc:"ASTM A312 — austenitic grades. All sizes."},
-              {href:"/ss-sheet-supplier-vadodara", icon:"🔩", title:"SS Sheet & Plate", desc:"304, 316L, 310S, 430. 2B, No.4, mirror finish."},
-              {href:"/alloy-steel-pipe-supplier-india", icon:"🔥", title:"Alloy Steel Pipe", desc:"ASTM A335 P91, P22, P11. IBR certified."},
+              {href:"/ss-seamless-pipe-supplier-india", icon:"🛢️", title:"SS Seamless Pipe", desc:"ASTM A312 and A790 enquiries; confirm grade, dimensions and availability per order."},
+              {href:"/ss-304-316l-pipe-supplier-india", icon:"⚙️", title:"SS 304 / 316L Pipe", desc:"ASTM A312 austenitic pipe enquiries with order-specific size confirmation."},
+              {href:"/ss-sheet-supplier-vadodara", icon:"🔩", title:"SS Sheet & Plate", desc:"304, 316L, 310S and 430 enquiries in specified finishes and dimensions."},
+              {href:"/alloy-steel-pipe-supplier-india", icon:"🔥", title:"Alloy Steel Pipe", desc:"ASTM A335 P91, P22 and P11 enquiries; state any IBR requirement for confirmation."},
               {href:"/inconel-pipe-supplier-india", icon:"✨", title:"Inconel Pipe", desc:"625, 600, 718, 825. ASTM B444/B167."},
               {href:"/carbon-steel-pipe-supplier-india", icon:"🏗️", title:"Carbon Steel Pipe", desc:"A106 Gr.B, A53 ERW, API 5L line pipe."},
               {href:"/duplex-steel-supplier-vadodara", icon:"🔵", title:"Duplex & Super Duplex", desc:"2205, 2507. Pipes, plates, fittings."},
@@ -570,13 +584,13 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      <main class="pt-main">
+      <main class="pt-main" id="main-content" tabindex="-1">
         <div class="container">
-          <h2 style={{"font-size":"1.3rem","font-weight":"700",color:"#111827","margin-bottom":"1rem","text-align":"center"}}>Size &amp; Weight Reference Charts</h2>
+          <h2 style={{"font-size":"1.3rem","font-weight":"700",color:"#111827","margin-bottom":"1rem","text-align":"center"}}>Dimensional and Theoretical Weight References</h2>
           {/* Tab strip */}
-          <div class="pt-tabs" role="tablist">
+          <div class="pt-tabs" aria-label="Product reference sections">
             <For each={TABS}>{(t) => (
-              <button role="tab" aria-selected={tab() === t.id}
+              <button type="button" aria-pressed={tab() === t.id}
                 class={`pt-tab ${tab() === t.id ? "active" : ""}`}
                 onClick={() => setTab(t.id)}>
                 {t.label}
@@ -589,7 +603,7 @@ export default function ProductsPage() {
             <div class="pt-panel">
               <div class="pt-panel-header">
                 <h2>MS Equal Angle — IS 2062 / IS 808</h2>
-                <p>Grade: E250 / E350 &nbsp;|&nbsp; Make: SAIL, VSP, JSW, TATA &nbsp;|&nbsp; Standard Length: 6m / 9m / 12m</p>
+                <p>Reference grades: E250 / E350 &nbsp;|&nbsp; Confirm designation, dimensions and length against the applicable order standard</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
@@ -606,7 +620,7 @@ export default function ProductsPage() {
                   </tbody>
                 </table>
               </div>
-              <div class="pt-note">Unequal leg angles also available: 65×50, 75×50, 100×65, 100×75, 130×65, 150×75, 150×100, 200×100, 200×150 — contact for rates.</div>
+              <div class="pt-note">For an unequal-angle requirement, state the leg dimensions, thickness, grade, standard and length. Availability and theoretical mass must be confirmed for the requested designation.</div>
               <ProductReviews product="MS Angle" />
             </div>
           )}
@@ -616,7 +630,7 @@ export default function ProductsPage() {
             <div class="pt-panel">
               <div class="pt-panel-header">
                 <h2>ISMC Channel — IS 2062 / IS 808</h2>
-                <p>Grade: E250 &nbsp;|&nbsp; Make: SAIL, VSP, JSW &nbsp;|&nbsp; Standard Length: 6m / 9m / 12m</p>
+                <p>Reference grade: E250 &nbsp;|&nbsp; Confirm designation, dimensions and length against the applicable order standard</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
@@ -640,7 +654,7 @@ export default function ProductsPage() {
             <div class="pt-panel">
               <div class="pt-panel-header">
                 <h2>ISMB Beam — IS 2062 / IS 808</h2>
-                <p>Grade: E250 &nbsp;|&nbsp; Make: SAIL, VSP, JSW &nbsp;|&nbsp; Standard Length: 6m / 9m / 12m</p>
+                <p>Reference grade: E250 &nbsp;|&nbsp; Confirm designation, dimensions and length against the applicable order standard</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
@@ -664,7 +678,7 @@ export default function ProductsPage() {
             <div class="pt-panel">
               <div class="pt-panel-header">
                 <h2>ERW Pipe Wall Thickness — IS 1239 (Part 1)</h2>
-                <p>All dimensions in mm &nbsp;|&nbsp; Black / Galvanized available &nbsp;|&nbsp; Make: APL Apollo, Tata, JSW</p>
+                <p>Reference dimensions in millimetres &nbsp;|&nbsp; State black or galvanized finish, grade and order standard for confirmation</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
@@ -688,11 +702,11 @@ export default function ProductsPage() {
             <div class="pt-panel">
               <div class="pt-panel-header">
                 <h2>TMT / CRS Reinforcement Bars — IS 1786</h2>
-                <p>Grades: Fe 500 / Fe 500D / Fe 550D / Fe 600 &nbsp;|&nbsp; Make: SAIL, JSW, TATA, VSP and ISI approved secondary</p>
+                <p>Reference grade designations: Fe 500 / Fe 500D / Fe 550D / Fe 600 &nbsp;|&nbsp; Confirm the applicable IS 1786 requirements and source per order</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
-                  <thead><tr><th>Diameter (mm)</th><th>Wt / Mtr (kg)</th><th>Wt 12m Bar (kg)</th><th>Available Grades</th></tr></thead>
+                  <thead><tr><th>Diameter (mm)</th><th>Theoretical wt / m (kg)</th><th>Theoretical wt / 12 m (kg)</th><th>Reference grades</th></tr></thead>
                   <tbody>
                     <For each={TMT_BARS}>{(r) => (
                       <tr>
@@ -714,7 +728,7 @@ export default function ProductsPage() {
             <div class="pt-panel">
               <div class="pt-panel-header">
                 <h2>MS Flat Bar — IS 2062</h2>
-                <p>Width × Thickness (mm) &nbsp;|&nbsp; Grade: E250 &nbsp;|&nbsp; Make: Rolling Mills</p>
+                <p>Width × thickness in millimetres &nbsp;|&nbsp; Reference grade: E250 &nbsp;|&nbsp; Confirm dimensions and source per order</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
@@ -735,7 +749,7 @@ export default function ProductsPage() {
             <div class="pt-panel">
               <div class="pt-panel-header">
                 <h2>MS Round Bar — IS 2062</h2>
-                <p>Grade: E250 / EN8 / EN24 &nbsp;|&nbsp; Make: SAIL, Rolling Mills</p>
+                <p>Theoretical mass reference only &nbsp;|&nbsp; State the exact material grade and governing standard in the enquiry</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
@@ -756,7 +770,7 @@ export default function ProductsPage() {
             <div class="pt-panel">
               <div class="pt-panel-header">
                 <h2>MS Square Bar — IS 2062</h2>
-                <p>Grade: E250 &nbsp;|&nbsp; Make: Rolling Mills</p>
+                <p>Reference grade: E250 &nbsp;|&nbsp; Confirm size, tolerances, length and source per order</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
@@ -773,11 +787,11 @@ export default function ProductsPage() {
           )}
 
           {/* SS Pipe Schedule */}
-          {tab() === "ss-pipe" && (
-            <div class="pt-panel">
+          <section class="pt-panel" id="ss-pipe-schedule-chart" ref={chart} tabindex="-1"
+            aria-labelledby="ss-pipe-chart-title" hidden={interactive() && tab() !== "ss-pipe"}>
               <div class="pt-panel-header">
-                <h2>SS Seamless Pipe Wall Thickness — ASTM A312</h2>
-                <p>All dimensions in mm &nbsp;|&nbsp; Grades: TP 304, 304L, 316, 316L, 321, 317L &nbsp;|&nbsp; Make: Sandvik, Ratnamani, Venus</p>
+                <h2 id="ss-pipe-chart-title">Stainless Steel Pipe Dimensional Reference — ASME B36.19M / B36.10M</h2>
+                <p>Outside diameter and nominal wall thickness in millimetres. Schedule 10S, 40S and 80S are B36.19M designations; Schedule 160 dimensions shown here are referenced from B36.10M. Confirm the required standard edition in the purchase specification.</p>
               </div>
               <div class="pt-table-wrap">
                 <table class="pt-table">
@@ -792,13 +806,15 @@ export default function ProductsPage() {
                   </tbody>
                 </table>
               </div>
-              <ProductReviews product="SS Seamless Pipe" />
-            </div>
-          )}
+              <div class="pt-note">
+                <strong>Use as a dimensional reference, not an availability or pressure table.</strong> NPS is a nominal pipe designation and is not the measured outside diameter for the sizes shown. Schedule identifies a nominal wall-thickness series; it does not independently establish allowable working pressure. Pipe dimensions are distinct from tube dimensions. Verify the selected dimensions against the current applicable ASME standard and the governing purchase specification before ordering.
+              </div>
+              <Show when={tab() === "ss-pipe"}><ProductReviews product="SS Seamless Pipe" /></Show>
+          </section>
 
           <div class="pt-cta">
             <h3>Need a quote for any of these products?</h3>
-            <p>Contact our team with quantity and delivery location — we'll respond within 24 hours.</p>
+            <p>Contact our team with the product specification, dimensions, quantity, documentation requirements and delivery location for an order-specific response.</p>
             <div class="pt-cta-btns">
               <a href="/#contact" class="btn btn-primary">Send Enquiry →</a>
               <a href="tel:+919998280619" class="btn btn-outline">📞 +91 99982 80619</a>

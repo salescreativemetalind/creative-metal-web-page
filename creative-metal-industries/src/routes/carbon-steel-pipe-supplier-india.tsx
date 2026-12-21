@@ -1,196 +1,92 @@
-/**
- * /carbon-steel-pipe-supplier-india
- * GENERIC HUB — Target: "carbon steel pipe", "carbon steel pipe supplier",
- * "seamless pipe supplier". Grade-specific intent (A106/API 5L/ERW/SA516)
- * routes to the dedicated owner pages — this page owns the generic intent only.
- */
-import { Title, Meta, Link } from "@solidjs/meta";
-import { RelatedPages } from "../components/RelatedPages";
+import { Link, Meta, Title } from "@solidjs/meta";
+import { For, Show, createSignal } from "solid-js";
+import { PageLayout } from "../components/Layout";
+import { calculateCarbonSteelPipeWeight } from "../lib/carbon-steel-pipe-weight";
 
-const GRADES = [
-  { grade:"ASTM A106 Gr.B (Seamless)", type:"Seamless", sizes:"1/2\" to 24\"", apps:"High-temperature service, power, refinery", owner:"/a106-gr-b-seamless-pipe-india", stock:"Ready Stock" },
-  { grade:"ASTM A53 (ERW / Seamless)", type:"ERW & Seamless", sizes:"1/2\" to 24\"", apps:"General service, water, structural, low-pressure", owner:"/a53-erw-pipe-supplier-india", stock:"Ready Stock" },
-  { grade:"API 5L (PSL1 / PSL2)", type:"Seamless & Welded", sizes:"1/2\" to 24\"+", apps:"Oil & gas line pipe, transmission", owner:"/api-5l-line-pipe-supplier-india", stock:"Available" },
-  { grade:"IS 1239 / IS 3589", type:"ERW", sizes:"NB & large diameter", apps:"Water, plumbing, structural (India)", owner:"/a53-erw-pipe-supplier-india", stock:"Ready Stock" },
-  { grade:"SA 516 Plate (Vessel)", type:"Plate", sizes:"6mm to 200mm thk", apps:"Pressure-vessel & boiler plate", owner:"/carbon-steel-sa516-plate-stockist-india", stock:"Ready Stock" },
+const canonical = "https://www.creativemetalind.com/carbon-steel-pipe-supplier-india";
+const title = "Carbon Steel Pipe Supplier in India | Seamless & ERW";
+const description = "Enquire for carbon steel seamless and welded pipes from CMI. ASTM A106, A53 and API 5L requirements, dimensions, schedules and pricing.";
+
+const relatedPages = [
+  { href: "/a106-gr-b-seamless-pipe-india", label: "ASTM A106 Grade B seamless pipe" },
+  { href: "/a53-erw-pipe-supplier-india", label: "ASTM A53 ERW pipe" },
+  { href: "/api-5l-line-pipe-supplier-india", label: "API 5L line pipe" },
+  { href: "/alloy-steel-pipe-supplier-india", label: "Alloy steel pipe enquiries" },
+  { href: "/carbon-steel-sa516-plate-stockist-india", label: "SA 516 pressure-vessel plate (separate product)" },
+  { href: "/products", label: "Product reference resources" },
 ];
 
 const FAQS = [
-  { q:"What is carbon steel pipe?", a:"Carbon steel pipe is steel pipe whose main alloying element is carbon (with manganese), covering a broad family of specifications for pressure, structural, and general service. It is the most widely used pipe material in industry because it combines good strength, weldability, availability, and low cost. Depending on the specification and manufacturing route, carbon steel pipe is produced as seamless or welded (ERW/EFW), and grades are selected by service temperature, pressure, and application." },
-  { q:"What is the difference between seamless and ERW carbon steel pipe?", a:"Seamless pipe is formed from a solid billet pierced and drawn without a weld seam, which suits high-pressure and high-temperature service (for example ASTM A106 Gr.B). ERW (Electric Resistance Welded) pipe is made by forming strip and welding the longitudinal seam; it is economical and widely used for general, water, and structural service (for example ASTM A53). Seamless is chosen where the seam would be a concern under severe conditions; ERW is chosen for cost efficiency in moderate service." },
-  { q:"Which carbon steel pipe grade should I use?", a:"Match the grade to the service. For high-temperature service (power plants, refineries) use ASTM A106 Gr.B seamless. For general service, water, and structural use ASTM A53 (ERW or seamless) or IS 1239. For oil & gas line pipe and transmission use API 5L (PSL1/PSL2). For pressure-vessel and boiler plate use SA 516. We stock all of these and can advise on selection — see the grade table for links to each dedicated product page." },
-  { q:"Do you supply seamless pipe as a seamless pipe supplier?", a:"Yes. Creative Metal Industries is a seamless pipe supplier stocking carbon steel seamless pipe (notably ASTM A106 Gr.B) alongside welded/ERW pipe. We supply both seamless and welded carbon steel pipe across common sizes and schedules from our Vadodara facility, with Mill Test Certificates and grade selection support so you receive the correct product for your service conditions." },
-  { q:"What sizes and schedules of carbon steel pipe are available?", a:"Carbon steel pipe is stocked across common nominal bores (typically 1/2 inch to 24 inch) in standard schedules such as SCH 40, SCH 80, and heavier walls up to XXS for the relevant grades. Availability varies by specification — for example heavy-wall seamless for high-pressure service versus lighter ERW for general use. Exact stocked sizes are confirmed on enquiry, with cut-to-length and non-standard sizes supplied against project requirements." },
-  { q:"What certification comes with carbon steel pipe?", a:"All carbon steel pipe is supplied with a Mill Test Certificate (EN 10204 3.1) documenting chemistry and mechanical properties. IBR Form III-C is available for boiler-connected piping on the applicable grades, and NACE MR-01-75 compliance is available where sour-service is required. Third-party inspection under DNV, TUV, SGS, Bureau Veritas, or Lloyd's Register can be arranged on request." },
+  { q: "What is the difference between ASTM A106 and ASTM A53 pipe?", a: "ASTM A106 concerns seamless carbon steel pipe for applicable high-temperature service. ASTM A53 covers specified seamless and welded black or hot-dip galvanized pipe. Under A53, Type describes the manufacturing route and Grade identifies material requirements; the concepts are not interchangeable." },
+  { q: "Is seamless carbon steel pipe always stronger than welded pipe?", a: "No. Manufacturing route alone does not establish allowable pressure, temperature or suitability. Selection depends on the material specification and grade, actual dimensions, design code, service, joints, corrosion allowance, inspection and project requirements." },
+  { q: "Does a pipe schedule give its pressure rating?", a: "No. Schedule identifies a nominal wall-thickness series, and the actual wall changes with nominal size. It is not an independent pressure rating. Design must consider material, actual wall after tolerances and allowances, temperature, service and the governing code." },
+  { q: "What do STD, XS and XXS mean?", a: "STD, XS and XXS are traditional pipe weight or wall designations. Their relationship to schedule numbers is not universally fixed across every nominal size, so the enquiry should identify NPS/NB plus the required schedule or exact wall thickness." },
+  { q: "Can documentation, coating and inspection be requested?", a: "Yes, as order requirements. State the certificate type, tests, inspection plan, coating or surface preparation and acceptance criteria. Availability and compliance must be confirmed for the specific offered material; they are not universal promises." },
+  { q: "What information is needed for a carbon steel pipe quotation?", a: "State grade, governing specification and edition, manufacturing route, NPS/NB or OD, schedule or wall, length, quantity, ends, coating, PSL where applicable, testing, documentation, inspection and delivery destination." },
 ];
 
-const SCHEMA = JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.creativemetalind.com"},{"@type":"ListItem","position":2,"name":"Carbon Steel Pipe Supplier India","item":"https://www.creativemetalind.com/carbon-steel-pipe-supplier-india"}]}]});
-const FAQ_SCHEMA = JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","mainEntity":FAQS.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))});
+const SCHEMA = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": "https://www.creativemetalind.com/#website" }, about: { "@id": "https://www.creativemetalind.com/#organization" }, breadcrumb: { "@id": `${canonical}#breadcrumb` }, primaryImageOfPage: "https://www.creativemetalind.com/img/cs_seamless_pipe.png" },
+    { "@type": "BreadcrumbList", "@id": `${canonical}#breadcrumb`, itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: "https://www.creativemetalind.com/" }, { "@type": "ListItem", position: 2, name: "Carbon Steel Pipe Supplier in India", item: canonical }] },
+  ],
+});
+
+const FAQ_SCHEMA = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage", "@id": `${canonical}#faq`, mainEntity: FAQS.map((faq) => ({ "@type": "Question", name: faq.q, acceptedAnswer: { "@type": "Answer", text: faq.a } }))
+});
+
+function PipeWeightCalculator() {
+  const [od, setOd] = createSignal("100");
+  const [wall, setWall] = createSignal("5");
+  const [length, setLength] = createSignal("6");
+  const [quantity, setQuantity] = createSignal("10");
+  const [rate, setRate] = createSignal("");
+  const result = () => calculateCarbonSteelPipeWeight(Number(od()), Number(wall()), Number(length()), Number(quantity()), rate() === "" ? undefined : Number(rate()));
+  return <div class="cs-calc">
+    <div class="cs-fields">
+      <label>Outside diameter (mm)<input type="number" min="0.01" step="any" value={od()} onInput={(e) => setOd(e.currentTarget.value)} /></label>
+      <label>Wall thickness (mm)<input type="number" min="0.01" step="any" value={wall()} onInput={(e) => setWall(e.currentTarget.value)} /></label>
+      <label>Length per pipe (m)<input type="number" min="0.01" step="any" value={length()} onInput={(e) => setLength(e.currentTarget.value)} /></label>
+      <label>Quantity<input type="number" min="1" step="1" value={quantity()} onInput={(e) => setQuantity(e.currentTarget.value)} /></label>
+      <label>Optional quoted rate (₹/kg)<input type="number" min="0" step="any" value={rate()} onInput={(e) => setRate(e.currentTarget.value)} /></label>
+    </div>
+    <Show when={result()} fallback={<p class="cs-error" role="alert">Enter positive finite dimensions, a positive whole-number quantity, wall below half the OD and a non-negative rate.</p>}>
+      {(value) => <div class="cs-results" aria-live="polite"><div><span>Approximate density</span><strong>{value().density.toLocaleString("en-IN")} kg/m³</strong></div><div><span>Theoretical weight</span><strong>{value().weightPerMetre.toFixed(5)} kg/m</strong></div><div><span>Weight per pipe</span><strong>{value().weightPerPipe.toFixed(5)} kg</strong></div><div><span>Total theoretical weight</span><strong>{value().totalWeight.toFixed(5)} kg</strong></div><Show when={value().estimatedCost !== undefined}><div><span>Estimated material cost</span><strong>₹{value().estimatedCost!.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong></div></Show></div>}
+    </Show>
+    <p class="cs-small">Formula: π × wall × (OD − wall) × 7,850 ÷ 1,000,000. Results are theoretical—not a pressure rating or certified billing weight—and exclude coatings, dimensional tolerance variation, end machining, accessories, taxes and freight.</p>
+  </div>;
+}
 
 export default function CarbonSteelPipeSupplierIndia() {
-  return (
-    <>
-      <Title>Carbon Steel Pipe Supplier India | Seamless &amp; ERW | CMI</Title>
-      <Meta name="robots" content="index, follow, max-image-preview:large" />
-      <Meta name="description" content="Carbon steel pipe supplier India — seamless & ERW pipe in A106, A53, API 5L & IS 1239 grades. Seamless pipe supplier with MTC. Ready stock Vadodara." />
-      <Link rel="canonical" href="https://www.creativemetalind.com/carbon-steel-pipe-supplier-india" />
-      <Meta property="og:title" content="Carbon Steel Pipe Supplier India | Seamless & ERW | Creative Metal Industries" />
-      <Meta property="og:type" content="website" />
-      <Meta property="og:description" content="Carbon steel pipe supplier India — seamless & ERW pipe across A106, A53, API 5L & IS 1239. MTC certified. Ready stock Vadodara." />
-      <Meta property="og:url" content="https://www.creativemetalind.com/carbon-steel-pipe-supplier-india" />
-      <Meta property="og:image" content="https://www.creativemetalind.com/og-image.jpg" />
-      <Meta name="twitter:card" content="summary_large_image" />
-      <Meta name="twitter:title" content="Carbon Steel Pipe Supplier India | Seamless & ERW | CMI" />
-      <Meta name="twitter:description" content="Carbon steel pipe supplier India — seamless & ERW. A106, A53, API 5L. MTC. Ready stock Vadodara." />
-      <Meta name="twitter:image" content="https://www.creativemetalind.com/og-image.jpg" />
-      <script type="application/ld+json" innerHTML={SCHEMA} />
-      <script type="application/ld+json" innerHTML={FAQ_SCHEMA} />
+  return <>
+    <Title>Carbon Steel Pipe Supplier in India | Seamless &amp; ERW</Title><Meta name="description" content="Enquire for carbon steel seamless and welded pipes from CMI. ASTM A106, A53 and API 5L requirements, dimensions, schedules and pricing." /><Meta name="robots" content="index, follow, max-image-preview:large" /><Link rel="canonical" href="https://www.creativemetalind.com/carbon-steel-pipe-supplier-india" />
+    <Meta property="og:type" content="website" /><Meta property="og:title" content={title} /><Meta property="og:description" content={description} /><Meta property="og:url" content="https://www.creativemetalind.com/carbon-steel-pipe-supplier-india" />
+    <Meta name="twitter:card" content="summary_large_image" /><Meta name="twitter:title" content={title} /><Meta name="twitter:description" content={description} />
+    <script type="application/ld+json" innerHTML={SCHEMA} />
+    <script type="application/ld+json" innerHTML={FAQ_SCHEMA} />
+    <PageLayout active="Products" currentPath="/carbon-steel-pipe-supplier-india" breadcrumb={[{ label: "Home", href: "/" }, { label: "Carbon Steel Pipe Supplier in India" }]}>
+      <style>{`.cs-hero{padding:4.5rem 1.5rem;background:linear-gradient(135deg,#fff7ed,#fff);border-bottom:1px solid #e5e7eb}.cs-wrap{max-width:1080px;margin:auto}.cs-hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:2.5rem;align-items:center}.cs-hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:.5rem 0 1rem;color:#111827}.cs-hero img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px}.cs-kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#b45309;font-weight:800}.cs-muted{color:#4b5563;line-height:1.75}.cs-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.2rem}.cs-btn{display:inline-flex;min-height:44px;align-items:center;padding:.7rem 1rem;border-radius:8px;font-weight:700;text-decoration:none}.cs-primary{background:#b45309;color:#fff}.cs-secondary{background:#fff;color:#b45309;border:1px solid #E8821A}.cs-section{padding:3.5rem 1.5rem}.cs-bg{background:#f9fafb}.cs-section h2{font-size:clamp(1.45rem,3vw,2rem);color:#111827;margin:0 0 .8rem}.cs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}.cs-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1.2rem}.cs-table{overflow-x:auto;border:1px solid #e5e7eb;border-radius:12px}.cs-table table{width:100%;min-width:720px;border-collapse:collapse;background:#fff}.cs-table th{padding:.8rem;text-align:left;background:#111827;color:#fff}.cs-table td{padding:.8rem;border-top:1px solid #e5e7eb;vertical-align:top}.cs-note{padding:1rem 1.2rem;background:#fff7ed;border-left:4px solid #E8821A;line-height:1.7}.cs-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}.cs-fields label{display:grid;gap:.4rem;font-weight:700}.cs-fields input{min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid #9ca3af;border-radius:7px;padding:.55rem;font:inherit}.cs-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.75rem;margin-top:1rem}.cs-results div{display:grid;gap:.25rem;background:#fff;border:1px solid #e5e7eb;padding:.8rem;border-radius:8px}.cs-small,.cs-error{font-size:.88rem;line-height:1.6}.cs-error{color:#b91c1c;font-weight:700}.cs-check{line-height:1.8}.cs-link{color:#b45309;font-weight:700}.cs-faq details{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:1rem;margin:.75rem 0}.cs-faq summary{font-weight:700;cursor:pointer}.cs-cta{text-align:center;background:#111827;color:#fff;border-radius:16px;padding:2rem}.cs-cta h2,.cs-cta p{color:#fff}@media(max-width:480px){.cs-grid,.cs-fields,.cs-results{grid-template-columns:minmax(0,1fr)}.cs-results strong{overflow-wrap:anywhere}.cs-actions .cs-btn{flex:1 1 100%;justify-content:center}}@media(max-width:760px){.cs-hero-grid{grid-template-columns:minmax(0,1fr)}.cs-hero{padding-top:3rem}.cs-section{padding:2.7rem 1rem}}`}</style>
 
-      <nav style={{background:"#fff","border-bottom":"1px solid #e5e7eb",padding:"1rem 1.5rem",display:"flex","align-items":"center",gap:"1rem"}}>
-        <a href="/"><img src="/logo_cmi.png" alt="Creative Metal Industries — Carbon Steel Pipe Supplier India" width="140" height="71" /></a>
-        <div style={{flex:1}} />
-        <a href="/#contact" style={{background:"#E8821A",color:"#fff",padding:"0.5rem 1.2rem","border-radius":"6px","font-weight":"700","font-size":"0.85rem","text-decoration":"none"}}>Get Quote</a>
-      </nav>
-      <div style={{background:"#f9fafb","border-bottom":"1px solid #e5e7eb",padding:"0.6rem 1.5rem","font-size":"0.82rem",color:"#6b7280"}}>
-        <a href="/" style={{color:"#E8821A","text-decoration":"none"}}>Home</a><span style={{margin:"0 0.5rem"}}>{"\u203A"}</span>
-        <span>Carbon Steel Pipe Supplier India</span>
-      </div>
+      <section class="cs-hero"><div class="cs-wrap cs-hero-grid"><div><div class="cs-kicker">Specification-led carbon steel pipe enquiries</div><h1>Carbon Steel Pipe Supplier in India</h1><p class="cs-muted">Creative Metal Industries handles enquiries for carbon steel seamless, ERW and other welded pipe requirements. Specify the standard, grade, dimensions, manufacturing route and inspection scope so product availability and commercial terms can be confirmed for the order.</p><div class="cs-actions"><a class="cs-btn cs-primary" href="/#contact">Request a Carbon Steel Pipe Quote</a><a class="cs-btn cs-secondary" href="tel:+919998280619">Call +91 99982 80619</a><a class="cs-btn cs-secondary" href="https://wa.me/919998280619?text=Hello%2C%20please%20review%20my%20carbon%20steel%20pipe%20RFQ." target="_blank" rel="noopener noreferrer">WhatsApp RFQ</a></div></div><img src="/img/cs_seamless_pipe.webp" width="500" height="375" alt="Strapped steel pipes with blue end protectors" fetchpriority="high" decoding="async" /></div></section>
 
-      <main style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
-        <div style={{"margin-bottom":"2.5rem","text-align":"center"}}>
-          <h1 style={{"font-size":"clamp(1.8rem,4vw,2.6rem)","font-weight":"800",color:"#111827","margin":"0 0 1rem","line-height":"1.2"}}>
-            Carbon Steel Pipe Supplier in India — Seamless &amp; ERW
-          </h1>
-          <p style={{"font-size":"1.05rem",color:"#374151","line-height":"1.8","max-width":"750px",margin:"0 auto"}}>
-            Creative Metal Industries is a leading <strong>carbon steel pipe supplier in India</strong> and <strong>seamless pipe supplier</strong>, stocking seamless and ERW/welded carbon steel pipe across the major specifications — ASTM A106, ASTM A53, API 5L, and IS 1239. As your single-source <strong>carbon steel pipe supplier</strong>, we match the right grade to your service — high-temperature, general, or line pipe — and supply every length with Mill Test Certificate from our GIDC Makarpura, Vadodara facility. Use the grade table below to reach the dedicated page for each specification.
-          </p>
-        </div>
+      <section class="cs-section"><div class="cs-wrap"><h2>Carbon Steel Pipe Overview</h2><p class="cs-muted">Carbon steel is principally an iron-carbon alloy, but chemistry and required properties are controlled by the applicable product specification and grade. “CS pipe” alone is not a complete purchase description, and these specifications serve different purposes. They are not interchangeable without engineering review.</p><h2>Specification and Grade Selection Guide</h2><div class="cs-table"><table><thead><tr><th>Reference</th><th>Procurement scope</th><th>Important distinction</th></tr></thead><tbody><tr><td><a class="cs-link" href="/a106-gr-b-seamless-pipe-india">ASTM A106</a></td><td>Seamless carbon steel pipe for applicable high-temperature service.</td><td>State the required grade and edition; service suitability still requires engineering review.</td></tr><tr><td><a class="cs-link" href="/a53-erw-pipe-supplier-india">ASTM A53</a></td><td>Specified seamless and welded black or hot-dip galvanized pipe.</td><td>Type F, Type E and Type S describe product/manufacturing types; Grade A and Grade B are grades.</td></tr><tr><td>ASTM A333</td><td>Seamless and welded carbon and alloy steel pipe for low-temperature service and other applications requiring notch toughness.</td><td>Grade, heat treatment, impact requirements and project clauses must be stated.</td></tr><tr><td><a class="cs-link" href="/api-5l-line-pipe-supplier-india">API 5L</a></td><td>Seamless and welded steel line pipe for pipeline transportation systems in the petroleum and natural gas industries. Specify PSL1 or PSL2.</td><td>Citing API 5L does not imply that CMI or an offered source holds API monogram licensing.</td></tr><tr><td>IS 1239 Part 1</td><td>Steel tubes, NB 6–150 mm, in light, medium and heavy classes for water, non-hazardous gas, air and steam.</td><td>IS 1239 Part 2 covers steel pipe fittings rather than Part 1 tubes.</td></tr><tr><td>IS 3589</td><td>Steel pipes for water and sewage, OD 168.3–2540 mm. The standard is not ERW-only.</td><td>State grade, dimensions, manufacture and project requirements.</td></tr></tbody></table></div>
+        <p class="cs-small">Scope references (confirm the edition and amendments required by the order): <a class="cs-link" href="https://store.astm.org/a0106_a0106m-19a.html">ASTM A106</a>, <a class="cs-link" href="https://store.astm.org/a0053_a0053m-24.html">ASTM A53</a>, <a class="cs-link" href="https://store.astm.org/a0333_a0333m-24.html">ASTM A333</a>, <a class="cs-link" href="https://www.api.org/products-and-services/standards/important-standards-announcements/standard-5l">API 5L edition notice</a>, <a class="cs-link" href="https://www.bis.gov.in/wp-content/uploads/2023/09/Revised-PM-IS-1239-part-1-13.pdf">BIS product manual</a>, <a class="cs-link" href="https://law.resource.org/pub/in/bis/S10/is.1239.1.2004.pdf">IS 1239 Part 1</a>, <a class="cs-link" href="https://law.resource.org/pub/in/bis/S10/is.1239.2.2011.pdf">IS 1239 Part 2</a>, <a class="cs-link" href="https://law.resource.org/pub/in/bis/S10/is.3589.2001.pdf">IS 3589</a>.</p></div></section>
 
-        {/* Grade Table with owner links */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827","margin":"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Carbon Steel Pipe Grades — Choose by Service</h2>
-        <div style={{overflow:"auto",border:"1px solid #e5e7eb","border-radius":"10px","margin-bottom":"2rem"}}>
-          <table style={{width:"100%","border-collapse":"collapse","font-size":"0.85rem","min-width":"800px"}}>
-            <thead><tr style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)",color:"#fff"}}><th style={{padding:"0.7rem 0.8rem","text-align":"left"}}>Grade / Spec</th><th style={{padding:"0.7rem 0.8rem"}}>Type</th><th style={{padding:"0.7rem 0.8rem"}}>Sizes</th><th style={{padding:"0.7rem 0.8rem"}}>Typical Use</th><th style={{padding:"0.7rem 0.8rem"}}>Details</th><th style={{padding:"0.7rem 0.8rem"}}>Stock</th></tr></thead>
-            <tbody>
-              {GRADES.map((g,i) => (
-                <tr style={{background:i%2===0?"#fff":"#f9fafb"}}><td style={{padding:"0.6rem 0.8rem","font-weight":"700"}}>{g.grade}</td><td style={{padding:"0.6rem 0.8rem"}}>{g.type}</td><td style={{padding:"0.6rem 0.8rem"}}>{g.sizes}</td><td style={{padding:"0.6rem 0.8rem"}}>{g.apps}</td><td style={{padding:"0.6rem 0.8rem"}}><a href={g.owner} style={{color:"#E8821A","text-decoration":"underline","font-weight":"600"}}>View →</a></td><td style={{padding:"0.6rem 0.8rem","text-align":"center",color:g.stock==="Ready Stock"?"#16a34a":"#d97706","font-weight":"700"}}>{g.stock}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section class="cs-section cs-bg"><div class="cs-wrap"><h2>Seamless, ERW, LSAW and SSAW/HSAW Pipe</h2><div class="cs-grid"><article class="cs-card"><h3>Seamless</h3><p class="cs-muted">Produced without a longitudinal weld seam. It is not automatically stronger or suitable at a higher pressure than every welded alternative.</p></article><article class="cs-card"><h3>ERW</h3><p class="cs-muted">Formed and joined by electric resistance welding along a longitudinal seam. The applicable specification controls manufacture, heat treatment and testing.</p></article><article class="cs-card"><h3>LSAW</h3><p class="cs-muted">Longitudinal submerged-arc-welded pipe formed from plate. Treat it as a technical category unless supply is confirmed for the enquiry.</p></article><article class="cs-card"><h3>SSAW / HSAW</h3><p class="cs-muted">Spiral or helical submerged-arc-welded pipe. Permitted use depends on the governing standard and project specification.</p></article></div></div></section>
 
-        {/* About */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827","margin":"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Seamless vs Welded Carbon Steel Pipe</h2>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"1rem"}}>
-          Carbon steel pipe is produced by two main routes. <strong>Seamless pipe</strong> is formed from a solid billet without a longitudinal weld, making it the preferred choice for high-pressure and high-temperature service — our <a href="/a106-gr-b-seamless-pipe-india" style={{color:"#E8821A","text-decoration":"underline"}}>A106 Gr.B seamless pipe</a> is the classic example. <strong>ERW (welded) pipe</strong> is formed from strip with a welded seam and is a cost-effective choice for general, water, and structural service — see our <a href="/a53-erw-pipe-supplier-india" style={{color:"#E8821A","text-decoration":"underline"}}>A53 ERW pipe</a> page.
-        </p>
-        <p style={{"font-size":"0.95rem",color:"#374151","line-height":"1.8","margin-bottom":"2rem"}}>
-          For oil & gas transmission and line-pipe duty, <a href="/api-5l-line-pipe-supplier-india" style={{color:"#E8821A","text-decoration":"underline"}}>API 5L line pipe</a> (PSL1/PSL2) is the relevant specification, while pressure-vessel and boiler work uses plate such as <a href="/carbon-steel-sa516-plate-stockist-india" style={{color:"#E8821A","text-decoration":"underline"}}>SA 516 Gr.60/70</a>. As a generic carbon steel pipe hub, this page helps you identify the right specification and then routes you to the dedicated product page for full details.
-        </p>
+      <section class="cs-section"><div class="cs-wrap"><h2>Pipe Dimensions, Schedule and Design Context</h2><p class="cs-muted">NPS (nominal pipe size) and NB (nominal bore) are nominal identifiers, not direct measurements of bore or OD in every size. Actual outside diameter follows the applicable dimensional standard; wall thickness may be ordered by schedule or a stated nominal wall. ASME B36.10 standardizes dimensions for wrought steel pipe—it does not define material grade or provide a standalone pressure capacity.</p><p class="cs-note"><strong>Schedule is not a pressure rating.</strong> STD, XS and XXS are traditional weight/wall designations and do not have a universally fixed schedule equivalence for every NPS. Pressure-temperature suitability depends on material, actual wall after tolerances and allowances, design code, temperature, fluid/service, manufacturing route, joints and inspection requirements.</p><h2>Carbon Steel Pipe Weight Calculator</h2><p class="cs-muted">Estimate theoretical pipe mass from actual OD and nominal wall. The example values are mathematical inputs, not a claimed standard size or available stock.</p><PipeWeightCalculator /></div></section>
 
-        {/* Specifications */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827","margin":"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Carbon Steel Pipe — Supply Details</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(280px,1fr))",gap:"1rem","margin-bottom":"2rem"}}>
-          {[
-            {label:"Specifications",value:"ASTM A106, A53, API 5L, IS 1239/3589"},
-            {label:"Manufacturing",value:"Seamless & welded (ERW/EFW)"},
-            {label:"Size Range",value:"1/2\" to 24\" (grade dependent)"},
-            {label:"Schedules",value:"SCH 40, 80, 120, 160, XXS (grade dependent)"},
-            {label:"Ends",value:"Plain end, bevelled end, threaded (on request)"},
-            {label:"Testing",value:"Hydrostatic, UT, flattening (per spec)"},
-            {label:"Certification",value:"MTC EN 10204 3.1; IBR / NACE on applicable grades"},
-            {label:"Inspection",value:"DNV, TUV, SGS, BV, LRIS on request"},
-          ].map(s => (
-            <div style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"8px",padding:"1rem"}}>
-              <span style={{"font-size":"0.78rem",color:"#6b7280","text-transform":"uppercase","letter-spacing":"0.05em"}}>{s.label}</span>
-              <p style={{"font-size":"0.92rem","font-weight":"700",color:"#111827",margin:"0.25rem 0 0"}}>{s.value}</p>
-            </div>
-          ))}
-        </div>
+      <section class="cs-section cs-bg"><div class="cs-wrap"><h2>Applications and Corrosion Protection</h2><p class="cs-muted">Properly specified carbon steel pipe may be considered for process, utility, steam, water, structural, line-pipe or low-temperature duties. Application names do not establish suitability. The purchaser and engineer must define the design code, service conditions, material, joining, testing and acceptance criteria.</p><p class="cs-muted">Bare, painted, coated, lined or galvanized conditions may be requested where allowed by the governing specification. Corrosion allowance and protection systems must reflect the environment and design life; no coating or material description guarantees universal corrosion resistance.</p><h2>Testing and Documentation Checklist</h2><ul class="cs-check"><li>Product specification, edition, grade and manufacturing route</li><li>Heat/lot traceability and certificate type required by the order</li><li>Chemical and mechanical results required by the applicable specification</li><li>Hydrostatic, nondestructive or other testing clauses where applicable</li><li>Dimensions, tolerances, ends, marking and surface condition</li><li>IBR, sour-service or third-party inspection clauses only when specifically applicable</li></ul><p class="cs-note">Documentation, inspection, certification and source availability require order-specific confirmation. Request an EN 10204 3.1 certificate if required. An IBR enquiry does not represent universal IBR approval or CMI certification. For sour service, state the governing NACE or ISO standard, edition, clause, service conditions, tests and acceptance criteria.</p></div></section>
 
-        {/* Applications */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827","margin":"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Applications of Carbon Steel Pipe</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(280px,1fr))",gap:"1rem","margin-bottom":"2rem"}}>
-          {[
-            {title:"Power Plants",desc:"Boiler feedwater, steam and auxiliary piping — typically A106 Gr.B seamless for high-temperature duty"},
-            {title:"Refineries & Petrochemical",desc:"Process piping and headers across a range of pressures and temperatures"},
-            {title:"Oil & Gas Transmission",desc:"API 5L line pipe for crude, gas and product pipelines and gathering systems"},
-            {title:"Water & Utilities",desc:"A53 / IS 1239 ERW pipe for water distribution, firewater and plumbing lines"},
-            {title:"Structural & General",desc:"Structural supports, columns, and general fabrication using ERW pipe"},
-            {title:"Fabrication & Fittings",desc:"Pipe spools with matching buttweld/forged fittings and flanges"},
-          ].map(app => (
-            <div style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"8px",padding:"1rem"}}>
-              <p style={{"font-size":"0.92rem","font-weight":"700",color:"#111827",margin:"0 0 0.3rem"}}>{app.title}</p>
-              <p style={{"font-size":"0.83rem",color:"#6b7280",margin:0}}>{app.desc}</p>
-            </div>
-          ))}
-        </div>
+      <section class="cs-section"><div class="cs-wrap"><h2>Carbon Steel Pipe Price Factors</h2><p class="cs-muted">Carbon steel pipe price per kg depends on specification, grade, manufacturing route, OD, wall, length, quantity, coating, ends, testing, documentation, inspection, source conditions and destination. Enquire to check current availability and receive an order-specific quotation; this page publishes no fixed market price, stock quantity, lead time or delivery guarantee.</p><h2>Information to Include in a Carbon Steel Pipe RFQ</h2><div class="cs-table"><table><tbody><tr><th>Material identity</th><td>Standard, edition, grade and seamless or welded requirement</td></tr><tr><th>Manufacture</th><td>Seamless, ERW or permitted welded route; PSL where applicable</td></tr><tr><th>Dimensions</th><td>NPS/NB or OD, schedule or wall thickness, and length</td></tr><tr><th>Quantity and ends</th><td>Number of lengths or total quantity; plain, bevelled, threaded or specified end condition</td></tr><tr><th>Surface</th><td>Bare, coating, galvanizing, lining or surface-preparation requirements</td></tr><tr><th>Quality</th><td>Testing, documentation, inspection, acceptance and traceability requirements</td></tr><tr><th>Commercial</th><td>Required destination and any packing or project schedule information</td></tr></tbody></table></div></div></section>
 
-        {/* Why CMI */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827","margin":"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Why Choose Creative Metal Industries for Carbon Steel Pipe?</h2>
-        <ul style={{"list-style":"none",padding:0,display:"flex","flex-direction":"column",gap:"0.75rem","margin-bottom":"2rem"}}>
-          {[
-            "Single-source carbon steel pipe supplier — seamless and ERW across all major grades",
-            "A106, A53, API 5L and IS 1239 stocked and supplied to specification",
-            "Grade selection support — the right pipe for your service conditions",
-            "Complete MTC (EN 10204 3.1); IBR and NACE on applicable grades",
-            "Third-party inspection under DNV, TUV, SGS, BV, LRIS on request",
-            "Pan-India delivery from GIDC Makarpura, Vadodara since 2012",
-          ].map(point => (
-            <li style={{display:"flex",gap:"0.7rem","align-items":"flex-start","font-size":"0.92rem",color:"#374151","line-height":"1.5"}}>
-              <span style={{"flex-shrink":"0",color:"#E8821A","font-weight":"700"}}>✓</span>
-              <span>{point}</span>
-            </li>
-          ))}
-        </ul>
+      <section class="cs-section cs-bg"><div class="cs-wrap"><h2>Related Pipe and Material Pages</h2><div class="cs-grid"><For each={relatedPages}>{(page) => <a class="cs-card cs-link" href={page.href}>{page.label}</a>}</For></div><p class="cs-note"><strong>SA 516 is plate, not a pipe grade.</strong> It is linked only as a separate pressure-vessel plate material.</p></div></section>
 
-        {/* Internal Links */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827","margin":"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Explore Carbon Steel Pipe Grades</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(220px,1fr))",gap:"0.75rem","margin-bottom":"2rem"}}>
-          {[
-            {href:"/a106-gr-b-seamless-pipe-india",label:"A106 Gr.B Seamless Pipe"},
-            {href:"/a53-erw-pipe-supplier-india",label:"A53 ERW Pipe"},
-            {href:"/api-5l-line-pipe-supplier-india",label:"API 5L Line Pipe"},
-            {href:"/carbon-steel-sa516-plate-stockist-india",label:"SA 516 Plate Stockist"},
-            {href:"/astm-a36-steel-plate-supplier-india",label:"ASTM A36 Steel Plate"},
-          ].map(link => (
-            <a href={link.href} style={{background:"#fff8f0",border:"1px solid #fde8cc","border-radius":"8px",padding:"0.85rem 1rem","font-size":"0.88rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>
-              {link.label} →
-            </a>
-          ))}
-        </div>
-
-        {/* FAQ */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827","margin":"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Frequently Asked Questions — Carbon Steel Pipe</h2>
-        <div style={{display:"flex","flex-direction":"column",gap:"0.75rem","margin-bottom":"3rem"}}>
-          {FAQS.map(faq => (
-            <details style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"10px",padding:"1rem 1.25rem"}}>
-              <summary style={{"font-weight":"700","font-size":"0.92rem",color:"#111827",cursor:"pointer"}}>{faq.q}</summary>
-              <p style={{"font-size":"0.88rem",color:"#374151","line-height":"1.7","margin-top":"0.6rem","margin-bottom":0}}>{faq.a}</p>
-            </details>
-          ))}
-        </div>
-
-        {/* CTA */}
-        <div style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)","border-radius":"12px",padding:"2.5rem","text-align":"center"}}>
-          <h2 style={{"font-size":"1.5rem","font-weight":"800",color:"#fff","margin-bottom":"0.75rem"}}>Need Carbon Steel Pipe?</h2>
-          <p style={{color:"rgba(255,255,255,0.9)","margin-bottom":"1.5rem","font-size":"0.95rem"}}>
-            Seamless or ERW, any major grade — get price and availability. Pan-India delivery.
-          </p>
-          <div style={{display:"flex",gap:"1rem","justify-content":"center","flex-wrap":"wrap"}}>
-            <a href="tel:+919998280619" style={{background:"#fff",color:"#E8821A","font-weight":"800",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>📞 +91 99982 80619</a>
-            <a href="https://wa.me/919998280619?text=Hi+I+need+carbon+steel+pipe" target="_blank" rel="noopener" style={{background:"#25D366",color:"#fff","font-weight":"800",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>💬 WhatsApp</a>
-            <a href="/#contact" style={{background:"rgba(255,255,255,0.15)",color:"#fff",border:"2px solid rgba(255,255,255,0.5)","font-weight":"700",padding:"0.75rem 1.75rem","border-radius":"8px","text-decoration":"none"}}>Send Enquiry →</a>
-          </div>
-        </div>
-
-        <RelatedPages currentPath="/carbon-steel-pipe-supplier-india" />
-      </main>
-
-      <footer style={{background:"#111827",color:"#9ca3af",padding:"2rem 1.5rem","text-align":"center","font-size":"0.82rem"}}>
-        <p><strong style={{color:"#fff"}}>Creative Metal Industries</strong> — Carbon Steel Pipe Supplier India</p>
-        <p>GIDC Makarpura, Vadodara 390010 | <a href="tel:+919998280619" style={{color:"#E8821A"}}>+91 99982 80619</a></p>
-      </footer>
-    </>
-  );
+      <section class="cs-section cs-faq"><div class="cs-wrap" style="max-width:820px"><h2>Frequently Asked Questions</h2><For each={FAQS}>{(faq) => <details><summary>{faq.q}</summary><p class="cs-muted">{faq.a}</p></details>}</For></div></section>
+      <section class="cs-section"><div class="cs-wrap cs-cta"><h2>Request a Carbon Steel Pipe Quotation</h2><p>Send grade, specification and edition, manufacturing route, dimensions, length, quantity, ends, coating, PSL, testing, documentation, inspection and destination.</p><div class="cs-actions" style="justify-content:center"><a class="cs-btn cs-primary" href="/#contact">Request MTC Details</a><a class="cs-btn cs-secondary" href="tel:+919998280619">Call sales</a><a class="cs-btn cs-secondary" href="https://wa.me/919998280619?text=Carbon%20steel%20pipe%20RFQ%0AGrade%3A%0ASpecification%2Fedition%3A%0AManufacturing%20route%3A%0ANPS%2FNB%2FOD%3A%0ASchedule%2Fwall%3A%0ALength%2Fquantity%3A%0AEnds%2Fcoating%3A%0APSL%2Ftesting%2Fdocuments%2Finspection%3A%0ADestination%3A" target="_blank" rel="noopener noreferrer">Send structured WhatsApp RFQ</a></div></div></section>
+    </PageLayout>
+  </>;
 }

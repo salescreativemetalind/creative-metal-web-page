@@ -1,0 +1,63 @@
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": "https://www.creativemetalind.com/#localbusiness",
+    "name": "Creative Metal Industries",
+    "alternateName": "CMI Vadodara",
+    "description": "Creative Metal Industries supplies industrial metal products from Vadodara, Gujarat, including stainless steel and other metal pipes, plates, fittings and flanges.",
+    "url": "https://www.creativemetalind.com",
+    "telephone": "+919998280619",
+    "email": "creativemetalind@gmail.com",
+    "image": "https://www.creativemetalind.com/og-image.jpg",
+    "logo": "https://www.creativemetalind.com/logo_cmi.png",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "F-3, 1st Floor, Loha Bhavan, Lakkadpitha Road, Sultanpura",
+      "addressLocality": "Vadodara",
+      "addressRegion": "Gujarat",
+      "postalCode": "390001",
+      "addressCountry": "IN"
+    },
+    "knowsAbout": [
+      "Stainless Steel Pipes",
+      "Carbon Steel Plates",
+      "Alloy Steel Pipes",
+      "Pipe Fittings",
+      "Flanges",
+      "Duplex Steel",
+      "Super Duplex Steel",
+      "Inconel",
+      "Monel",
+      "Hastelloy",
+      "Titanium Pipes",
+      "Structural Steel"
+    ],
+    "sameAs": [
+      "https://www.indiamart.com/creativemetalindustries/",
+      "https://www.justdial.com/Vadodara/Creative-Metal-Industries",
+      "https://x.com/CreativeMetal",
+      "https://t.me/Creativemetal_Industries"
+    ]
+  },
+  {
+    "@type": "LocalBusiness",
+    "@id": "https://www.creativemetalind.com/#localbusiness",
+    "name": "Creative Metal Industries",
+    "parentOrganization": {
+      "@id": "https://www.creativemetalind.com/#organization"
+    },
+    "url": "https://www.creativemetalind.com/",
+    "telephone": "+919998280619",
+    "email": "creativemetalind@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "F-3, 1st Floor, Loha Bhavan, Lakkadpitha Road, Sultanpura",
+      "addressLocality": "Vadodara",
+      "addressRegion": "Gujarat",
+      "postalCode": "390001",
+      "addressCountry": "IN"
+    },
+    "openingHours": "Mo-Sa 09:00-19:00"
+  }
+]

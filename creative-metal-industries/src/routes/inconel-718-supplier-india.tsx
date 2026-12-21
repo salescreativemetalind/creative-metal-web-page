@@ -1,177 +1,90 @@
-/**
- * /inconel-718-supplier-india
- * Target: "Inconel 718 round bar pipe supplier India", "Inconel 718 bar",
- * "N07718 nickel alloy supplier India"
- */
-import { Title, Meta, Link } from "@solidjs/meta";
-import { RelatedPages } from "../components/RelatedPages";
+import { Link, Meta, Title } from "@solidjs/meta";
+import { For, Show, createSignal } from "solid-js";
+import { PageLayout } from "../components/Layout";
+import { calculateInconel718RoundBarWeight } from "../lib/inconel-718-weight";
 
-const GRADES = [
-  { grade: "Inconel 718 Round Bar (B637)", composition: "52Ni-19Cr-18Fe-5Nb-3Mo", sizes: "6mm to 300mm dia", schedule: "Forged / Hot Rolled", apps: "Gas turbines, rocket motors, fasteners", ht: "Solution + Age Hardened", stock: "Ready Stock" },
-  { grade: "Inconel 718 Seamless Pipe (B444)", composition: "UNS N07718", sizes: "1/2\" to 8\" NB", schedule: "SCH 10S–80S", apps: "Oil & gas downhole, nuclear reactors", ht: "Solution Treated 980°C + Aged", stock: "Ready Stock" },
-  { grade: "Inconel 718 Flat Bar", composition: "52Ni-19Cr-18Fe-5Nb-3Mo", sizes: "10mm to 150mm thick", schedule: "Hot Rolled / Forged", apps: "Tooling, dies, structural aerospace", ht: "Age Hardened (720°C + 620°C)", stock: "Available" },
-  { grade: "Inconel 718 Wire / Filler", composition: "N07718 (AMS 5832)", sizes: "0.8mm to 4.0mm dia", schedule: "Spools / Coils", apps: "TIG/MIG welding, additive manufacturing", ht: "Annealed", stock: "Available" },
-];
+const canonical = "https://www.creativemetalind.com/inconel-718-supplier-india";
+const title = "Inconel 718 Supplier in India | UNS N07718 | CMI";
+const description = "Enquire for Inconel 718 (UNS N07718) round bars, sheets and other product forms from CMI. Specify dimensions, material condition and certification needs.";
 
 const FAQS = [
-  { q: "Why is Inconel 718 age-hardenable and what makes it so strong?", a: "Inconel 718's exceptional strength comes from precipitation hardening through gamma double-prime (γ\") Ni3Nb precipitates that form during aging heat treatment. The alloy contains approximately 5% niobium which combines with nickel to form these coherent precipitates within the FCC matrix. The standard heat treatment involves solution treating at 980°C followed by two-step aging at 720°C (8 hours) and 620°C (8 hours). This produces yield strengths of 1035-1240 MPa — roughly 3x stronger than solution-annealed Inconel 625. The γ\" precipitates are sluggish to form, giving 718 excellent weldability compared to other precipitation-hardened superalloys." },
-  { q: "What is the difference between Inconel 718 and Inconel 625?", a: "Inconel 718 and 625 differ fundamentally in their strengthening mechanism and application range. Inconel 718 is precipitation-hardened (age-hardenable) achieving yield strength of 1035+ MPa, while 625 is solid-solution strengthened with yield strength of only 415 MPa. However, 625 has superior corrosion resistance due to higher Mo content (9% vs 3%) and can operate at higher temperatures for corrosion service. Inconel 718 is limited to approximately 700°C for structural applications because γ\" precipitates become unstable above this temperature. Choose 718 when high strength is primary (aerospace fasteners, turbine discs), and 625 when corrosion resistance is primary (marine, chemical processing)." },
-  { q: "Is Inconel 718 difficult to machine?", a: "Inconel 718 is considered one of the more machinable nickel superalloys, though still challenging compared to steel. In the solution-annealed condition (before aging), it machines reasonably well using carbide tooling with low cutting speeds (15-25 m/min), high feed rates, and generous coolant flow. After age hardening, machinability decreases significantly due to the high hardness (36-44 HRC). Best practices include: rigid machine setup to minimize vibration, sharp positive-rake carbide or ceramic inserts, constant engagement to avoid work hardening, and high-pressure coolant delivery. Most aerospace components are rough-machined in the annealed condition and finish-machined after aging." },
-  { q: "What aerospace certifications are available for Inconel 718 from CMI?", a: "Creative Metal Industries supplies Inconel 718 with full aerospace traceability per AMS 5662 (bar, solution treated), AMS 5663 (bar, solution treated and aged), AMS 5664 (bar, high strength), and AMS 5589/5590 (sheet/plate). All material is supplied with DFARS compliance documentation, full chemical and mechanical test certificates per ASTM B637, and heat-lot traceability. We source from aerospace-approved mills including Special Metals, Carpenter Technology, ATI, and VDM Metals. Dual certification (ASTM + AMS) is standard. Contact us for specific OEM-approved material requirements." },
-  { q: "What is the price range for Inconel 718 in India?", a: "Inconel 718 is one of the most expensive commercial nickel superalloys, with pricing in India typically ranging from Rs 3,000 to Rs 8,000 per kg depending on product form, size, condition, and quantity. Round bars in standard sizes (25-100mm) are at the lower end, while precision-ground bars, small diameters, and aerospace-certified material command premium pricing. The high cost reflects the expensive raw materials (nickel, niobium, molybdenum), complex vacuum melting (VIM+VAR) required for aerospace grades, and extensive testing. Contact Creative Metal Industries at +91 99982 80619 for competitive pricing from our ready stock inventory." },
-  { q: "Can Inconel 718 be used in cryogenic applications?", a: "Yes, Inconel 718 exhibits excellent mechanical properties at cryogenic temperatures down to -253°C (liquid hydrogen temperature). Unlike many materials that become brittle at low temperatures, Inconel 718 actually shows increased strength with good ductility and toughness at cryogenic conditions. This makes it ideal for liquid oxygen and liquid hydrogen turbopump components in rocket engines, cryogenic valves, LNG plant equipment, and superconducting magnet structures. The combination of high strength at both elevated (up to 700°C) and cryogenic temperatures makes Inconel 718 uniquely versatile among engineering alloys." },
+  { q: "What is the correct UNS number for Inconel 718?", a: "Alloy 718 is UNS N07718; the commonly referenced Werkstoff number is 2.4668. The purchase order should also state the product form, governing specification, revision and required material condition." },
+  { q: "Does ASTM B444 cover Alloy 718?", a: "No. ASTM B444 covers specified nickel-chromium-molybdenum-columbium seamless pipe and tube alloys including UNS N06625, N06852 and N06219, not UNS N07718. Alloy 718 requirements must use a specification applicable to the required product form." },
+  { q: "What is the difference between annealed and aged Alloy 718?", a: "Annealed or solution-treated material is in a condition prepared for subsequent processing or precipitation hardening, depending on the governing specification. Aged material has received a specified precipitation-hardening treatment. Required properties depend on product form, section size, specification and condition; there is no universal heat-treatment recipe for every order." },
+  { q: "Is Inconel 718 better than Alloy 625?", a: "Neither alloy is universally superior. Alloy 718 is precipitation hardenable and often selected where specified mechanical strength is central; Alloy 625 is primarily solid-solution strengthened and often selected for corrosion-led service. Environment, temperature, product form, design code and qualification determine selection." },
+  { q: "Can Alloy 718 be ordered for aerospace, nuclear or sour service?", a: "These services require project-specific material, design, source, testing and regulatory qualification. A material name alone does not establish approval, and this page does not claim that CMI material holds aerospace, nuclear or sour-service approval." },
+  { q: "What information is needed for an Alloy 718 quotation?", a: "State alloy designation, product form, specification and revision, dimensions and tolerances, material condition, quantity, surface condition, inspection, traceability, certificate requirements and delivery destination. The quotation should confirm the offered scope." },
 ];
 
-const SCHEMA = JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.creativemetalind.com"},{"@type":"ListItem","position":2,"name":"Inconel 718 Supplier India","item":"https://www.creativemetalind.com/inconel-718-supplier-india"}]}]});
-const FAQ_SCHEMA = JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","mainEntity":FAQS.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}))});
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { "@id": "https://www.creativemetalind.com/#website" }, about: { "@id": "https://www.creativemetalind.com/#organization" }, breadcrumb: { "@id": `${canonical}#breadcrumb` }, primaryImageOfPage: "https://www.creativemetalind.com/img/Inconel.png" },
+    { "@type": "BreadcrumbList", "@id": `${canonical}#breadcrumb`, itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.creativemetalind.com/" },
+      { "@type": "ListItem", position: 2, name: "Inconel 718 Supplier in India", item: canonical },
+    ] },
+    { "@type": "FAQPage", "@id": `${canonical}#faq`, mainEntity: FAQS.map((faq) => ({ "@type": "Question", name: faq.q, acceptedAnswer: { "@type": "Answer", text: faq.a } })) },
+  ],
+});
+
+function RoundBarCalculator() {
+  const [diameter, setDiameter] = createSignal("50");
+  const [length, setLength] = createSignal("2");
+  const [quantity, setQuantity] = createSignal("5");
+  const [rate, setRate] = createSignal("");
+  const result = () => calculateInconel718RoundBarWeight(Number(diameter()), Number(length()), Number(quantity()), rate() === "" ? undefined : Number(rate()));
+
+  return <div class="i718-calculator">
+    <div class="i718-fields">
+      <label>Round-bar diameter (mm)<input type="number" min="0.01" step="any" value={diameter()} onInput={(e) => setDiameter(e.currentTarget.value)} /></label>
+      <label>Length per piece (m)<input type="number" min="0.01" step="any" value={length()} onInput={(e) => setLength(e.currentTarget.value)} /></label>
+      <label>Quantity<input type="number" min="1" step="1" value={quantity()} onInput={(e) => setQuantity(e.currentTarget.value)} /></label>
+      <label>Optional quoted rate (₹/kg)<input type="number" min="0" step="any" value={rate()} onInput={(e) => setRate(e.currentTarget.value)} /></label>
+    </div>
+    <Show when={result()} fallback={<p class="i718-error" role="alert">Enter positive finite dimensions, a positive whole-number quantity and a non-negative rate.</p>}>
+      {(value) => <div class="i718-results" aria-live="polite">
+        <div><span>Approximate density</span><strong>{value().density.toLocaleString("en-IN")} kg/m³</strong></div>
+        <div><span>Theoretical mass</span><strong>{value().weightPerMetre.toFixed(5)} kg/m</strong></div>
+        <div><span>Weight per piece</span><strong>{value().weightPerPiece.toFixed(5)} kg</strong></div>
+        <div><span>Total theoretical weight</span><strong>{value().totalWeight.toFixed(5)} kg</strong></div>
+        <Show when={value().estimatedCost !== undefined}><div><span>Estimated material cost</span><strong>₹{value().estimatedCost!.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong></div></Show>
+      </div>}
+    </Show>
+    <p class="i718-small">Formula: π × diameter² × density ÷ 4,000,000. The 8,190 kg/m³ density is approximate and can vary slightly with chemistry and condition. Results are theoretical, not certified or billing weight, and exclude dimensional tolerances and processing loss.</p>
+  </div>;
+}
 
 export default function Inconel718SupplierIndia() {
-  return (
-    <>
-      <Title>Inconel 718 Round Bar &amp; Pipe Supplier India | CMI</Title>
-      <Meta name="robots" content="index, follow, max-image-preview:large" />
-      <Meta name="description" content="Inconel 718 round bar & pipe supplier India — ASTM B637/B444 N07718 age-hardenable superalloy. Aerospace, gas turbines, oil & gas." />
-      <Link rel="canonical" href="https://www.creativemetalind.com/inconel-718-supplier-india" />
-      <Meta property="og:title" content="Inconel 718 Supplier India | N07718 Round Bar & Pipe | CMI" />
-      <Meta property="og:type" content="website" />
-      <Meta property="og:description" content="Inconel 718 supplier India — N07718 age-hardenable superalloy. Aerospace, turbines, cryogenic. Ready stock Vadodara." />
-      <Meta property="og:url" content="https://www.creativemetalind.com/inconel-718-supplier-india" />
-      <Meta property="og:image" content="https://www.creativemetalind.com/og-image.jpg" />
-      <Meta name="twitter:card" content="summary_large_image" />
-      <Meta name="twitter:title" content="Inconel 718 Supplier India | N07718 | CMI" />
-      <Meta name="twitter:description" content="Inconel 718 round bar & pipe supplier India — age-hardenable superalloy. Aerospace grade. Ready stock." />
-      <script type="application/ld+json" innerHTML={SCHEMA} />
-      <script type="application/ld+json" innerHTML={FAQ_SCHEMA} />
+  return <>
+    <Title>{title}</Title><Meta name="description" content={description} /><Meta name="robots" content="index, follow, max-image-preview:large" /><Link rel="canonical" href={canonical} />
+    <Meta property="og:type" content="website" /><Meta property="og:title" content={title} /><Meta property="og:description" content={description} /><Meta property="og:url" content={canonical} />
+    <Meta name="twitter:card" content="summary_large_image" /><Meta name="twitter:title" content={title} /><Meta name="twitter:description" content={description} />
+    <script type="application/ld+json" innerHTML={structuredData} />
+    <PageLayout active="Products" currentPath="/inconel-718-supplier-india" breadcrumb={[{ label: "Home", href: "/" }, { label: "Inconel 718 Supplier in India" }]}>
+      <style>{`.i718-hero{padding:4.5rem 1.5rem;background:linear-gradient(135deg,#fff7ed,#fff);border-bottom:1px solid #e5e7eb}.i718-wrap{max-width:1080px;margin:auto}.i718-hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:2.5rem;align-items:center}.i718-hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:.5rem 0 1rem;color:#111827}.i718-hero img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;border:1px solid #e5e7eb}.i718-kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#b45309;font-weight:800}.i718-muted{color:#4b5563;line-height:1.75}.i718-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.2rem}.i718-btn{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.7rem 1rem;border-radius:8px;font-weight:700;text-decoration:none}.i718-primary{background:#b45309;color:#fff}.i718-secondary{background:#fff;color:#b45309;border:1px solid #E8821A}.i718-section{padding:3.6rem 1.5rem}.i718-bg{background:#f9fafb}.i718-section h2{font-size:clamp(1.45rem,3vw,2rem);color:#111827;margin:0 0 .8rem}.i718-section h3{color:#111827}.i718-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}.i718-card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:1.2rem}.i718-table{overflow-x:auto;border:1px solid #e5e7eb;border-radius:12px}.i718-table table{width:100%;min-width:700px;border-collapse:collapse;background:#fff}.i718-table th{padding:.8rem;text-align:left;background:#111827;color:#fff}.i718-table td{padding:.8rem;border-top:1px solid #e5e7eb;vertical-align:top}.i718-note{padding:1rem 1.2rem;background:#fff7ed;border-left:4px solid #E8821A;line-height:1.7}.i718-link{color:#b45309;font-weight:700}.i718-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.i718-fields label{display:grid;gap:.4rem;font-weight:700;color:#374151}.i718-fields input{min-width:0;width:100%;min-height:44px;padding:.65rem;border:1px solid #9ca3af;border-radius:7px;font:inherit}.i718-calculator{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:1.3rem}.i718-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-top:1rem}.i718-results div{display:grid;gap:.25rem;background:#f9fafb;padding:.9rem;border-radius:8px}.i718-results span,.i718-small{font-size:.84rem;color:#6b7280}.i718-error{color:#991b1b;font-weight:700}.i718-check{columns:2;line-height:1.9}.i718-faq details{border:1px solid #e5e7eb;border-radius:10px;padding:1rem;margin:.8rem 0;background:#fff}.i718-faq summary{font-weight:700;cursor:pointer}.i718-cta{text-align:center;background:#111827;color:#fff;border-radius:16px;padding:2rem}.i718-cta h2{color:#fff}@media(max-width:720px){.i718-hero-grid{grid-template-columns:1fr}.i718-hero{padding-top:3rem}.i718-check{columns:1}.i718-section{padding:2.75rem 1rem}}`}</style>
 
-      <nav style={{background:"#fff","border-bottom":"1px solid #e5e7eb",padding:"1rem 1.5rem",display:"flex","align-items":"center",gap:"1rem"}}>
-        <a href="/"><img src="/logo_cmi.png" alt="Creative Metal Industries — Inconel 718 Supplier India" width="140" height="71" /></a>
-        <div style={{flex:1}} />
-        <a href="/#contact" style={{background:"#E8821A",color:"#fff",padding:"0.5rem 1.2rem","border-radius":"6px","font-weight":"700","font-size":"0.85rem","text-decoration":"none"}}>Get Quote</a>
-      </nav>
-      <div style={{background:"#f9fafb","border-bottom":"1px solid #e5e7eb",padding:"0.6rem 1.5rem","font-size":"0.82rem",color:"#6b7280"}}>
-        <a href="/" style={{color:"#E8821A","text-decoration":"none"}}>Home</a><span style={{margin:"0 0.5rem"}}>{"\u203A"}</span>
-        <span>Inconel 718 Supplier India</span>
-      </div>
+      <section class="i718-hero"><div class="i718-wrap i718-hero-grid"><div><div class="i718-kicker">Specification-led nickel-alloy enquiries</div><h1>Inconel 718 Supplier in India — UNS N07718</h1><p class="i718-muted">Creative Metal Industries handles enquiries for Alloy 718 round bars, applicable flat products and other order-specific forms. Send the required specification, revision, dimensions, condition and documentation so the offered scope can be confirmed rather than inferred from the alloy name.</p><div class="i718-actions"><a class="i718-btn i718-primary" href="/#contact">Request an Alloy 718 quotation</a><a class="i718-btn i718-secondary" href="tel:+919998280619">Call +91 99982 80619</a><a class="i718-btn i718-secondary" href="https://wa.me/919998280619?text=Hello%2C%20please%20review%20my%20Alloy%20718%20RFQ." target="_blank" rel="noopener noreferrer">WhatsApp RFQ</a></div></div><img src="/img/Inconel.webp" width="680" height="451" alt="Metal round bars representing a nickel-alloy product enquiry" fetchpriority="high" decoding="async" /></div></section>
 
-      <main style={{"max-width":"960px",margin:"0 auto",padding:"3rem 1.5rem"}}>
-        <div style={{"margin-bottom":"2.5rem","text-align":"center"}}>
-          <h1 style={{"font-size":"clamp(1.8rem,4vw,2.6rem)","font-weight":"800",color:"#111827",margin:"0 0 1rem","line-height":"1.2"}}>
-            Inconel 718 Round Bar & Pipe Supplier in India — N07718
-          </h1>
-          <p style={{"font-size":"1.05rem",color:"#374151","line-height":"1.8","max-width":"750px",margin:"0 auto"}}>
-            Creative Metal Industries is India's trusted <strong>Inconel 718 supplier</strong> stocking round bars per ASTM B637 and seamless pipes per ASTM B444 in UNS N07718 age-hardenable nickel superalloy. Inconel 718 with its unique 52Ni-19Cr-18Fe-5Nb-3Mo composition achieves extraordinary strength through precipitation hardening — yield strengths exceeding 1035 MPa while retaining excellent corrosion resistance. The alloy performs from cryogenic (-253°C) to elevated temperatures (700°C), making it indispensable for aerospace gas turbines, rocket motors, oil & gas downhole tools, and nuclear applications. As a full-range <strong>Inconel 718 pipe supplier</strong>, we stock <strong>Inconel 718 pipe</strong> alongside round bar — ready stock bars 6-300mm and pipes 1/2"-8" at our Vadodara facility.
-          </p>
-        </div>
+      <section class="i718-section"><div class="i718-wrap"><h2>Alloy Identification and Metallurgy</h2><p class="i718-muted">Inconel 718, Alloy 718, UNS N07718 and Werkstoff 2.4668 identify the alloy family; the trademark name does not replace the purchase specification. Alloy 718 is a precipitation-hardenable nickel-chromium-iron alloy. Its strengthening is principally associated with coherent, niobium-bearing gamma-double-prime (γ″) precipitates, with gamma-prime also contributing. Chemistry, product form, section size and thermal condition affect the resulting properties.</p><p class="i718-note"><strong>Condition matters:</strong> distinguish solution-treated or annealed material, material capable of subsequent precipitation hardening, and material supplied in a specified aged condition. Do not apply one heat-treatment recipe to every form or specification.</p></div></section>
 
-        {/* Grade Table */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827",margin:"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Inconel 718 Product Range — Ready Stock India</h2>
-        <div style={{overflow:"auto",border:"1px solid #e5e7eb","border-radius":"10px","margin-bottom":"2rem"}}>
-          <table style={{width:"100%","border-collapse":"collapse","font-size":"0.85rem","min-width":"800px"}}>
-            <thead><tr style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)",color:"#fff"}}><th style={{padding:"0.7rem 0.8rem","text-align":"left"}}>Grade</th><th style={{padding:"0.7rem 0.8rem"}}>Composition</th><th style={{padding:"0.7rem 0.8rem"}}>Sizes</th><th style={{padding:"0.7rem 0.8rem"}}>Form</th><th style={{padding:"0.7rem 0.8rem"}}>Applications</th><th style={{padding:"0.7rem 0.8rem"}}>Heat Treatment</th><th style={{padding:"0.7rem 0.8rem"}}>Stock</th></tr></thead>
-            <tbody>
-              {GRADES.map((g,i) => (
-                <tr style={{background:i%2===0?"#fff":"#f9fafb"}}><td style={{padding:"0.6rem 0.8rem","font-weight":"700"}}>{g.grade}</td><td style={{padding:"0.6rem 0.8rem"}}>{g.composition}</td><td style={{padding:"0.6rem 0.8rem"}}>{g.sizes}</td><td style={{padding:"0.6rem 0.8rem"}}>{g.schedule}</td><td style={{padding:"0.6rem 0.8rem"}}>{g.apps}</td><td style={{padding:"0.6rem 0.8rem","font-size":"0.8rem"}}>{g.ht}</td><td style={{padding:"0.6rem 0.8rem","text-align":"center",color:g.stock==="Ready Stock"?"#16a34a":"#d97706","font-weight":"700"}}>{g.stock}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section class="i718-section i718-bg"><div class="i718-wrap"><h2>Product Forms and Applicable Specifications</h2><div class="i718-table"><table><thead><tr><th>Product enquiry</th><th>Procurement reference</th><th>Buyer controls</th></tr></thead><tbody><tr><td><strong>Round bar, rod, forgings and forging stock</strong></td><td>ASTM B637 covers applicable precipitation-hardenable nickel-alloy rod, bar, forgings and forging stock.</td><td>State form, dimensions, tolerances, condition, edition and tests.</td></tr><tr><td><strong>Plate, sheet and strip</strong></td><td>ASTM B670 covers rolled UNS N07718 plate, sheet and strip in the annealed temper.</td><td>State thickness, width, length, flatness/surface needs and specification edition.</td></tr><tr><td><strong>Seamless tubing</strong></td><td>AMS 5589 and AMS 5590 concern applicable Alloy 718 seamless tubing conditions—not sheet or plate.</td><td>Confirm the official SAE scope, current revision, dimensions and condition before ordering.</td></tr></tbody></table></div><p class="i718-note"><strong>Important exclusion:</strong> ASTM B444 does not cover UNS N07718. Its current public scope includes specified alloys such as UNS N06625, N06852 and N06219. ASTM, ASME and AMS designations are not automatically interchangeable. Any AMS 5662, 5663, 5664, 5596 or wire-related requirement must be checked directly against the official SAE scope and revision before publication or purchase.</p></div></section>
 
-        {/* Specifications */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827",margin:"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Specifications & Technical Details</h2>
-        <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(280px,1fr))",gap:"1rem","margin-bottom":"2rem"}}>
-          {[
-            {label:"Standard (Bar)",value:"ASTM B637 / AMS 5662 / AMS 5663"},
-            {label:"Standard (Pipe)",value:"ASTM B444 / AMS 5589 / AMS 5590"},
-            {label:"Grade",value:"Inconel 718 (UNS N07718)"},
-            {label:"Bar Sizes",value:"6mm to 300mm diameter (Round, Hex, Flat)"},
-            {label:"Pipe Sizes",value:"1/2\" to 8\" NB, SCH 10S to 80S"},
-            {label:"Service Temp Range",value:"-253°C to +700°C (structural)"},
-            {label:"Yield Strength (Aged)",value:"1035-1240 MPa (150-180 ksi)"},
-            {label:"Hardness (Aged)",value:"36-44 HRC"},
-            {label:"Composition",value:"50-55% Ni, 17-21% Cr, 4.75-5.5% Nb, 2.8-3.3% Mo"},
-            {label:"Melting Practice",value:"VIM + VAR (Vacuum Induction + Vacuum Arc Remelted)"},
-          ].map(s => (
-            <div style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"8px",padding:"1rem"}}>
-              <span style={{"font-size":"0.78rem",color:"#6b7280","text-transform":"uppercase","letter-spacing":"0.05em"}}>{s.label}</span>
-              <p style={{"font-size":"0.92rem","font-weight":"700",color:"#111827",margin:"0.25rem 0 0"}}>{s.value}</p>
-            </div>
-          ))}
-        </div>
+      <section class="i718-section"><div class="i718-wrap"><h2>Round-Bar and Flat-Product Purchasing Guidance</h2><div class="i718-grid"><article class="i718-card"><h3>Inconel 718 round bar and rod</h3><p class="i718-muted">Specify diameter or section, finished length, dimensional tolerance, surface condition, ASTM B637 edition, required condition and whether subsequent machining or heat treatment affects the order.</p></article><article class="i718-card"><h3>Alloy 718 sheet and plate</h3><p class="i718-muted">For ASTM B670 enquiries, state product form, nominal thickness, width, length, tolerances, annealed temper, surface requirements and inspection clauses. Do not transfer bar properties to flat products.</p></article><article class="i718-card"><h3>Qualified tubing enquiries</h3><p class="i718-muted">State OD, wall, length, tolerances, condition and the exact official AMS revision. Seamless tubing is not automatically pipe, and tubing specifications do not establish sheet or plate compliance.</p></article></div></div></section>
 
-        {/* Applications */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827",margin:"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Applications of Inconel 718 in India</h2>
-        <div style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"10px",padding:"1.5rem","margin-bottom":"2rem"}}>
-          <ul style={{"font-size":"0.92rem",color:"#374151","line-height":"1.9","padding-left":"1.25rem",margin:0}}>
-            <li><strong>Aerospace gas turbines:</strong> Turbine discs, blades, shafts, casings, combustion chambers — accounts for 30%+ of modern jet engine weight</li>
-            <li><strong>Rocket motors:</strong> Turbopump components, thrust chambers, injectors — SpaceX Merlin engine uses 718 extensively</li>
-            <li><strong>Oil & gas:</strong> Downhole tools, drill collars, wellhead components, subsea equipment, completion tools</li>
-            <li><strong>Nuclear reactors:</strong> Core structural components, springs, fasteners, fuel spacer grids</li>
-            <li><strong>Cryogenic equipment:</strong> LNG plant components, liquid hydrogen/oxygen systems, superconducting magnet supports</li>
-            <li><strong>High-temp fasteners:</strong> Bolts, studs, nuts for turbines, pressure vessels, and nuclear applications to 700°C</li>
-            <li><strong>Tooling & dies:</strong> Hot extrusion dies, metal injection molding components, hot forging dies</li>
-            <li><strong>Power generation:</strong> Industrial gas turbine components, steam turbine bolting, high-temperature springs</li>
-          </ul>
-        </div>
+      <section class="i718-section i718-bg"><div class="i718-wrap"><h2>Approximate Alloy 718 Physical Property</h2><p class="i718-muted">An approximate density of <strong>8,190 kg/m³</strong> is used for weight estimation. Density can vary slightly with chemistry and material condition. Mechanical strength, hardness and temperature capability are not stated as universal values because they depend on product form, size, specification and thermal condition; verify actual certificate values and design requirements.</p><h2>Inconel 718 Round-Bar Weight Calculator</h2><p class="i718-muted">Estimate the theoretical mass of a solid circular bar from its diameter and length. Enter any price only from a buyer-obtained quotation.</p><RoundBarCalculator /></div></section>
 
-        {/* Why Choose CMI */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827",margin:"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Why Buy Inconel 718 from Creative Metal Industries?</h2>
-        <ul style={{"font-size":"0.92rem",color:"#374151","line-height":"1.9","padding-left":"1.25rem"}}>
-          <li><strong>Aerospace-grade stock:</strong> VIM+VAR melted material from approved mills — Carpenter, ATI, Special Metals, VDM</li>
-          <li><strong>Multiple forms:</strong> Round bar, flat bar, hex bar, pipe, tube, wire, and forgings in Inconel 718</li>
-          <li><strong>AMS certified:</strong> Material per AMS 5662, 5663, 5664 with full aerospace traceability and DFARS compliance</li>
-          <li><strong>Solution treated & aged:</strong> Available in both conditions — annealed for machining, aged for direct use</li>
-          <li><strong>Cut-to-size service:</strong> Precision band-saw cutting to your required lengths with minimal kerf loss</li>
-          <li><strong>Technical expertise:</strong> Guidance on heat treatment, machining parameters, and alloy selection for your application</li>
-          <li><strong>Competitive pricing:</strong> Ready stock eliminates expensive air-freight and long lead times from international mills</li>
-          <li><strong>Pan-India + export:</strong> Fast delivery across India and export to global aerospace, oil & gas, and power projects</li>
-        </ul>
+      <section class="i718-section"><div class="i718-wrap"><h2>Alloy 718 vs Alloy 625</h2><div class="i718-grid"><article class="i718-card"><h3>Alloy 718</h3><p class="i718-muted">Precipitation hardenable and commonly considered where high mechanical strength in a specified condition is central to the design.</p></article><article class="i718-card"><h3>Alloy 625</h3><p class="i718-muted">Primarily solid-solution strengthened and often considered for corrosion-led service. Review the <a class="i718-link" href="/inconel-pipe-supplier-india">Alloy 600 and 625 pipe enquiry hub</a> for pipe-specific intent.</p></article></div><p class="i718-note">Neither alloy is universally superior. Selection requires the actual environment, temperature, product form, joining route, design code, condition and project qualification.</p></div></section>
 
-        {/* FAQ */}
-        <h2 style={{"font-size":"1.4rem","font-weight":"700",color:"#111827",margin:"2.5rem 0 1rem","border-bottom":"2px solid #E8821A","padding-bottom":"0.5rem"}}>Frequently Asked Questions — Inconel 718</h2>
-        <div style={{display:"flex","flex-direction":"column",gap:"1rem","margin-bottom":"2rem"}}>
-          {FAQS.map(f => (
-            <details style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"10px",padding:"1.1rem 1.4rem"}}>
-              <summary style={{"font-weight":"700","font-size":"0.95rem",color:"#111827",cursor:"pointer"}}>{f.q}</summary>
-              <p style={{"font-size":"0.9rem",color:"#374151","line-height":"1.7","margin-top":"0.75rem","margin-bottom":0}}>{f.a}</p>
-            </details>
-          ))}
-        </div>
+      <section class="i718-section i718-bg"><div class="i718-wrap"><h2>Applications Require Project Qualification</h2><p class="i718-muted">Alloy 718 may be considered for selected turbine components, high-strength fasteners, energy equipment, cryogenic hardware and demanding industrial components. Aerospace, nuclear, sour-service and other regulated uses require application-specific design, source, condition, testing and approval. An enquiry through CMI does not itself establish regulatory, OEM or aerospace approval.</p><h2>Material Certificate and Inspection Checklist</h2><ul class="i718-check"><li>UNS N07718 and product form</li><li>Specification and revision</li><li>Dimensions and tolerances</li><li>Material/heat-treatment condition</li><li>Heat or lot identity where required</li><li>Certificate values required by the order</li><li>Surface condition and marking</li><li>Purchaser or third-party inspection clauses</li><li>Traceability requirements</li><li>Any source or regulatory clauses for quotation review</li></ul><p class="i718-note">Certificates, PMI, traceability and inspection are order requirements—not universal availability promises. Require the quotation and offered documentation to confirm each requested item.</p></div></section>
 
-        {/* CTA */}
-        <div style={{background:"linear-gradient(135deg,#E8821A,#d85c2a)","border-radius":"12px",padding:"2.5rem","text-align":"center","margin-top":"3rem"}}>
-          <h2 style={{color:"#fff","font-size":"1.5rem","font-weight":"800","margin-bottom":"0.75rem"}}>Need Inconel 718 Bar or Pipe? Get Instant Quote</h2>
-          <p style={{color:"rgba(255,255,255,0.9)","margin-bottom":"1.5rem"}}>Ready stock at Vadodara. ASTM B637 / B444. Aerospace certified. VIM+VAR.</p>
-          <div style={{display:"flex",gap:"1rem","justify-content":"center","flex-wrap":"wrap"}}>
-            <a href="tel:+919998280619" style={{background:"#fff",color:"#E8821A","font-weight":"800",padding:"0.75rem 1.5rem","border-radius":"8px","text-decoration":"none"}}>📞 +91 99982 80619</a>
-            <a href="https://wa.me/919998280619?text=Hi%2C+I+need+Inconel+718+quote" target="_blank" rel="noopener" style={{background:"#25D366",color:"#fff","font-weight":"800",padding:"0.75rem 1.5rem","border-radius":"8px","text-decoration":"none"}}>💬 WhatsApp</a>
-            <a href="/#contact" style={{background:"rgba(255,255,255,0.15)",color:"#fff",border:"2px solid rgba(255,255,255,0.5)","font-weight":"700",padding:"0.75rem 1.5rem","border-radius":"8px","text-decoration":"none"}}>Send Enquiry →</a>
-          </div>
-        </div>
+      <section class="i718-section"><div class="i718-wrap"><h2>Inconel 718 Price and Quotation Factors</h2><p class="i718-muted">Inconel 718 price per kg varies with product form, dimensions, quantity, specification and revision, condition, tolerances, surface requirements, testing, inspection, documentation, packing and destination. This page publishes no current market price, inventory quantity, lead-time guarantee or delivery promise.</p><h2>Alloy 718 RFQ Requirements</h2><div class="i718-table"><table><tbody><tr><th>Identity and form</th><td>Alloy 718 / UNS N07718; bar, rod, forging, plate, sheet, strip or qualified tubing enquiry</td></tr><tr><th>Specification</th><td>Governing ASTM or AMS designation and revision; include project clauses</td></tr><tr><th>Dimensions</th><td>Diameter or thickness, width, length, tolerances and quantity</td></tr><tr><th>Condition</th><td>Required material/heat-treatment condition and surface condition</td></tr><tr><th>Quality requirements</th><td>Inspection, traceability and certificate requirements</td></tr><tr><th>Commercial details</th><td>Required processing, packing and delivery destination for quotation review</td></tr></tbody></table></div></div></section>
 
-        {/* Internal Links */}
-        <div style={{"margin-top":"3rem"}}>
-          <h3 style={{"font-size":"1.1rem","font-weight":"700",color:"#111827","margin-bottom":"1rem"}}>Related Products</h3>
-          <div style={{display:"grid","grid-template-columns":"repeat(auto-fit,minmax(200px,1fr))",gap:"0.75rem"}}>
-            {[
-              {href:"/inconel-600-pipe-supplier-india", label:"Inconel 600 Pipe"},
-              {href:"/inconel-pipe-supplier-india", label:"Inconel 625 Pipe"},
-              {href:"/hastelloy-c22-pipe-supplier-india", label:"Hastelloy C22 Pipe"},
-              {href:"/monel-k500-supplier-india", label:"Monel K500 Round Bar"},
+      <section class="i718-section i718-bg i718-faq"><div class="i718-wrap" style="max-width:820px"><h2>Frequently Asked Questions</h2><For each={FAQS}>{(faq) => <details><summary>{faq.q}</summary><p class="i718-muted">{faq.a}</p></details>}</For></div></section>
 
-              {href:"/alloy-steel-pipe-supplier-india", label:"Alloy Steel Pipe"},
-            ].map(l => (
-              <a href={l.href} style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"8px",padding:"0.75rem 1rem","font-size":"0.85rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label} →</a>
-            ))}
-          </div>
-        </div>
-      
-        <RelatedPages currentPath="/inconel-718-supplier-india" />
-      </main>
+      <section class="i718-section"><div class="i718-wrap"><h2>Related Nickel-Alloy Procurement Pages</h2><div class="i718-grid"><a class="i718-card i718-link" href="/inconel-pipe-supplier-india">Alloy 600 and Alloy 625 pipe enquiries</a><a class="i718-card i718-link" href="/inconel-600-pipe-supplier-india">Inconel 600 pipe requirements</a><a class="i718-card i718-link" href="/incoloy-825-pipe-supplier-india">Incoloy 825 pipe enquiries</a><a class="i718-card i718-link" href="/hastelloy-pipe-supplier-india">Hastelloy pipe enquiries</a><a class="i718-card i718-link" href="/monel-400-pipe-supplier-india">Monel 400 pipe enquiries</a><a class="i718-card i718-link" href="/products">Product reference resources</a></div></div></section>
 
-      <footer style={{background:"#111827",color:"#9ca3af",padding:"2rem 1.5rem","text-align":"center","font-size":"0.82rem"}}>
-        <p style={{"margin-bottom":"0.5rem"}}><strong style={{color:"#fff"}}>Creative Metal Industries</strong> — Inconel 718 Supplier India | Vadodara, Gujarat</p>
-        <p style={{margin:0}}>F-3, Loha Bhavan, Lakkadpitha Rd, Vadodara 390001 | <a href="tel:+919998280619" style={{color:"#E8821A"}}>+91 99982 80619</a> | <a href="https://www.creativemetalind.com" style={{color:"#E8821A"}}>creativemetalind.com</a></p>
-      </footer>
-    </>
-  );
+      <section class="i718-section"><div class="i718-wrap i718-cta"><h2>Request an Inconel 718 Quotation</h2><p>Send product form, specification and revision, dimensions, tolerances, condition, quantity, surface, inspection, traceability, certificate needs and destination.</p><div class="i718-actions" style="justify-content:center"><a class="i718-btn i718-primary" href="/#contact">Open enquiry form</a><a class="i718-btn i718-secondary" href="tel:+919998280619">Call sales</a><a class="i718-btn i718-secondary" href="https://wa.me/919998280619?text=Alloy%20718%20RFQ%0AProduct%20form%3A%0ASpecification%2Frevision%3A%0ADimensions%2Ftolerances%3A%0ACondition%3A%0AQuantity%3A%0ASurface%3A%0AInspection%2Ftraceability%2Fcertificates%3A%0ADestination%3A" target="_blank" rel="noopener noreferrer">Send structured WhatsApp RFQ</a></div></div></section>
+    </PageLayout>
+  </>;
 }
