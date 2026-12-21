@@ -1264,7 +1264,7 @@ function ContactForm() {
                 target="_blank"
                 rel="noopener noreferrer"
                 class="map-thumb"
-                aria-label="Open office location in Google Maps"
+                aria-label="View in Google Maps — office location"
               >
                 <iframe
                   title="Office location — Loha Bhavan, Vadodara"

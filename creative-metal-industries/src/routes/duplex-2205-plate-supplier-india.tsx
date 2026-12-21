@@ -139,8 +139,8 @@ export default function Duplex2205PlateSupplierIndia() {
           <h2 style={{color:"#fff","font-size":"1.5rem","font-weight":"800","margin-bottom":"0.75rem"}}>Need Duplex 2205 Plates? Send an Enquiry</h2>
           <p style={{color:"rgba(255,255,255,0.9)","margin-bottom":"1.5rem"}}>Send the project specification and plate dimensions for an order-specific enquiry.</p>
           <div style={{display:"flex",gap:"1rem","justify-content":"center","flex-wrap":"wrap"}}>
-            <a href="tel:+919998280619" style={{background:"#fff",color:"#E8821A","font-weight":"800",padding:"0.75rem 1.5rem","border-radius":"8px","text-decoration":"none"}}>📞 +91 99982 80619</a>
-            <a href="https://wa.me/919998280619?text=Hi%2C+I+need+Duplex+2205+plate+quote" target="_blank" rel="noopener" style={{background:"#25D366",color:"#fff","font-weight":"800",padding:"0.75rem 1.5rem","border-radius":"8px","text-decoration":"none"}}>💬 WhatsApp</a>
+            <a href="tel:+919998280619" style={{background:"#fff",color:"#a94d08","font-weight":"800",padding:"0.75rem 1.5rem","border-radius":"8px","text-decoration":"none"}}>📞 +91 99982 80619</a>
+            <a href="https://wa.me/919998280619?text=Hi%2C+I+need+Duplex+2205+plate+quote" target="_blank" rel="noopener" style={{background:"#25D366",color:"#111827","font-weight":"800",padding:"0.75rem 1.5rem","border-radius":"8px","text-decoration":"none"}}>💬 WhatsApp</a>
             <a href="/#contact" style={{background:"rgba(255,255,255,0.15)",color:"#fff",border:"2px solid rgba(255,255,255,0.5)","font-weight":"700",padding:"0.75rem 1.5rem","border-radius":"8px","text-decoration":"none"}}>Send Enquiry →</a>
           </div>
         </div>
@@ -156,7 +156,7 @@ export default function Duplex2205PlateSupplierIndia() {
               {href:"/super-duplex-2507-pipe-supplier", label:"Super Duplex 2507 Pipe"},
               {href:"/products", label:"All metal products"},
             ].map(l => (
-              <a href={l.href} style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"8px",padding:"0.75rem 1rem","font-size":"0.85rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label} →</a>
+              <a href={l.href} style={{background:"#f9fafb",border:"1px solid #e5e7eb","border-radius":"8px",padding:"0.75rem 1rem","font-size":"0.85rem","font-weight":"600",color:"#a94d08","text-decoration":"none"}}>{l.label} →</a>
             ))}
           </div>
         </div>

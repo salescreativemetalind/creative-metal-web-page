@@ -4,6 +4,17 @@ const {readFile} = require('node:fs/promises');
 const path = require('node:path');
 const puppeteer = require('puppeteer-core');
 const root = path.resolve(__dirname, '../.vercel/output/static');
+const contrastRoutes = [
+  "/carbon-steel-pipe-supplier-india",
+  "/duplex-2205-plate-supplier-india",
+  "/inconel-718-supplier-india",
+  "/ms-angle-channel-supplier-vadodara",
+  "/ms-beam-ismb-supplier-india",
+  "/ms-flat-bar-supplier-india",
+  "/ss-304-316l-pipe-supplier-india",
+  "/ss-sheet-supplier-vadodara",
+  "/stainless-steel-supplier-vadodara"
+];
 const server = createServer(async (req, res) => {
   let file = path.resolve(root, '.' + new URL(req.url, 'http://localhost').pathname);
   if (file !== root && !file.startsWith(root + path.sep)) return res.writeHead(403).end();
@@ -13,14 +24,15 @@ const server = createServer(async (req, res) => {
 (async () => {
   await new Promise(r => server.listen(0,'127.0.0.1',r));
   const browser = await puppeteer.launch({executablePath:process.env.CHROME_PATH, args:['--no-sandbox']});
-  try { for (const width of [1280,390]) for (const route of ['/','/ss-pipe-supplier']) {
+  try { for (const width of [1280,390]) for (const route of ['/','/ss-pipe-supplier', ...contrastRoutes]) {
     const page = await browser.newPage(); const origin = 'http://127.0.0.1:'+server.address().port;
     await page.setRequestInterception(true); page.on('request',r => r.url().startsWith(origin+'/') || r.url().startsWith('data:') ? r.continue() : r.abort());
     await page.setViewport({width,height:900}); const response = await page.goto(origin+route,{waitUntil:'networkidle2'}); if(response.status()!==200) throw Error(route);
     await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
-    const violations = await page.evaluate(async () => (await axe.run(document,{runOnly:['aria-hidden-focus','color-contrast','target-size','heading-order']})).violations.map(v=>[v.id,v.nodes.map(n=>[n.target,n.failureSummary])]));
+    const rules = contrastRoutes.includes(route) ? ['color-contrast'] : ['aria-hidden-focus','color-contrast','target-size','heading-order','label-content-name-mismatch'];
+    const violations = await page.evaluate(async rules => (await axe.run(document,{runOnly:rules})).violations.map(v=>[v.id,v.nodes.map(n=>[n.target,n.failureSummary])]), rules);
     console.log(width,route,JSON.stringify(violations)); if(violations.length) process.exitCode=1;
-    for(let i=0;i<20;i++){await page.keyboard.press('Tab'); if(await page.evaluate(()=>!!document.activeElement.closest('[aria-hidden="true"], [inert]'))) throw Error('Keyboard entered hidden content: '+route);}
+    if (!contrastRoutes.includes(route)) for(let i=0;i<20;i++){await page.keyboard.press('Tab'); if(await page.evaluate(()=>!!document.activeElement.closest('[aria-hidden="true"], [inert]'))) throw Error('Keyboard entered hidden content: '+route);}
     if (route === '/') {
       for (const selector of ['.hss-dot', '.cat-banner-dot']) {
         await page.focus(selector);
