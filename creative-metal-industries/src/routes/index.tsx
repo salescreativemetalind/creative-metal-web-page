@@ -599,11 +599,10 @@ function ProductsSection() {
             />
           )}</Show>
           {/* Dot navigation */}
-          <div class="hss-dots" role="tablist" aria-label="Slide navigation">
+          <div class="hss-dots" role="group" aria-label="Slide navigation">
             <For each={SLIDESHOW}>{(_, i) => (
               <button
-                role="tab"
-                aria-selected={slide() === i()}
+                aria-pressed={slide() === i()}
                 aria-label={`Slide ${i() + 1}`}
                 class={`hss-dot ${slide() === i() ? "active" : ""}`}
                 onClick={() => setSlide(i())}
@@ -647,11 +646,12 @@ function ProductsSection() {
               />
             )}</Index>
             {bannerImgs().length > 1 && (
-              <div class="cat-banner-dots" aria-hidden="true">
+              <div class="cat-banner-dots" role="group" aria-label="Category images">
                 <Index each={bannerImgs()}>{(_, i) => (
                   <button
                     class={`cat-banner-dot ${bannerIdx() === i ? "active" : ""}`}
                     onClick={(e) => { e.stopPropagation(); setBannerIdx(i); startBannerTimer(); }}
+                    aria-pressed={bannerIdx() === i}
                     aria-label={`Image ${i + 1}`}
                   />
                 )}</Index>
@@ -1210,6 +1210,7 @@ function ContactForm() {
 
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
+    if (loading()) return;
     setLoading(true);
     setError("");
     const form = e.target as HTMLFormElement;
@@ -1734,7 +1735,7 @@ export default function Home() {
                 {href:"/ss-904l-pipe-supplier-india",label:"SS 904L Pipe"},
                 {href:"/ss-sheet-supplier-vadodara",label:"SS Sheet Vadodara"},
                 {href:"/stainless-steel-supplier-vadodara",label:"Stainless Steel Supplier in Vadodara"},
-              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label}</a>)}
+              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"var(--amber-d)","text-decoration":"none"}}>{l.label}</a>)}
             </div>
 
             <h3 style={{"font-size":"1rem","font-weight":"700",color:"#111827","margin-bottom":"0.75rem"}}>Duplex &amp; Super Duplex</h3>
@@ -1743,7 +1744,7 @@ export default function Home() {
                 {href:"/duplex-steel-supplier-vadodara",label:"Duplex Steel Vadodara"},
                 {href:"/duplex-2205-plate-supplier-india",label:"Duplex 2205 Plate"},
                 {href:"/super-duplex-2507-pipe-supplier",label:"Super Duplex 2507 Pipe"},
-              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label}</a>)}
+              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"var(--amber-d)","text-decoration":"none"}}>{l.label}</a>)}
             </div>
 
             <h3 style={{"font-size":"1rem","font-weight":"700",color:"#111827","margin-bottom":"0.75rem"}}>Inconel, Monel, Hastelloy &amp; Titanium</h3>
@@ -1758,7 +1759,7 @@ export default function Home() {
                 {href:"/hastelloy-pipe-supplier-india",label:"Hastelloy C276 Pipe"},
                 {href:"/hastelloy-c22-pipe-supplier-india",label:"Hastelloy C22 Pipe"},
                 {href:"/titanium-pipe-supplier-india",label:"Titanium Pipe"},
-              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label}</a>)}
+              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"var(--amber-d)","text-decoration":"none"}}>{l.label}</a>)}
             </div>
 
             <h3 style={{"font-size":"1rem","font-weight":"700",color:"#111827","margin-bottom":"0.75rem"}}>Carbon Steel, Alloy Steel &amp; Structural</h3>
@@ -1776,7 +1777,7 @@ export default function Home() {
                 {href:"/ms-beam-ismb-supplier-india",label:"MS Beam ISMB"},
                 {href:"/ms-flat-bar-supplier-india",label:"MS Flat Bar"},
                 {href:"/ms-angle-channel-supplier-vadodara",label:"MS Angle & Channel"},
-              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label}</a>)}
+              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"var(--amber-d)","text-decoration":"none"}}>{l.label}</a>)}
             </div>
 
             <h3 style={{"font-size":"1rem","font-weight":"700",color:"#111827","margin-bottom":"0.75rem"}}>Company &amp; Resources</h3>
@@ -1786,7 +1787,7 @@ export default function Home() {
                 {href:"/about",label:"ℹ️ About Us"},
                 {href:"/reviews",label:"⭐ Customer Reviews"},
                 {href:"/sitemap",label:"🗺️ All Pages (Site Map)"},
-              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"#E8821A","text-decoration":"none"}}>{l.label}</a>)}
+              ].map(l => <a href={l.href} style={{background:"#fff",border:"1px solid #e5e7eb","border-radius":"6px",padding:"0.4rem 0.8rem","font-size":"0.8rem","font-weight":"600",color:"var(--amber-d)","text-decoration":"none"}}>{l.label}</a>)}
             </div>
 
             <div style={{"margin-top":"2rem","text-align":"center"}}>

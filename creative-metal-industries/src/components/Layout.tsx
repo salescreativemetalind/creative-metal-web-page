@@ -175,13 +175,13 @@ export function SiteFooter() {
             </nav>
           </div>
           <nav aria-label="Site pages">
-            <h4>Navigation</h4>
+            <h2>Navigation</h2>
             <ul>
               <For each={NAV_LINKS}>{(l) => <li><a href={l.href}>{l.label}</a></li>}</For>
             </ul>
           </nav>
           <nav aria-label="Materials">
-            <h4>Materials</h4>
+            <h2>Materials</h2>
             <ul>
               <li><a href="/stainless-steel-supplier-vadodara">Stainless Steel Supplier in Vadodara</a></li>
               <li><a href="/ss-pipe-supplier">SS Pipe Supplier</a></li>
@@ -199,7 +199,7 @@ export function SiteFooter() {
             </ul>
           </nav>
           <div>
-            <h4>Contact</h4>
+            <h2>Contact</h2>
             <div class="footer-cert" style="margin-bottom:1.25rem">
               <div class="cert-badge">📍 F-3, Loha Bhavan, Lakkadpitha Rd, Vadodara 390001</div>
               <div class="cert-badge">📞 +91 99982 80619 (Sunny Shah)</div>
@@ -213,7 +213,7 @@ export function SiteFooter() {
         {/* SEO Internal Links — Product categories */}
         <div class="footer-grid" style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.1)">
           <nav aria-label="Stainless steel products">
-            <h4>Stainless Steel</h4>
+            <h2>Stainless Steel</h2>
             <ul>
               <li><a href="/ss-304-316l-pipe-supplier-india">SS 304 / 316L Pipe</a></li>
               <li><a href="/ss-pipe-supplier">SS Pipe Supplier</a></li>
@@ -226,7 +226,7 @@ export function SiteFooter() {
             </ul>
           </nav>
           <nav aria-label="Carbon and alloy steel products">
-            <h4>Carbon &amp; Alloy Steel</h4>
+            <h2>Carbon &amp; Alloy Steel</h2>
             <ul>
               <li><a href="/carbon-steel-pipe-supplier-india">Carbon Steel Pipe</a></li>
               <li><a href="/carbon-steel-sa516-plate-stockist-india">SA 516 Plate</a></li>
@@ -238,7 +238,7 @@ export function SiteFooter() {
             </ul>
           </nav>
           <nav aria-label="Duplex and specialty metals">
-            <h4>Duplex, Inconel, Monel, Hastelloy &amp; Titanium</h4>
+            <h2>Duplex, Inconel, Monel, Hastelloy &amp; Titanium</h2>
             <ul>
               <li><a href="/duplex-2205-plate-supplier-india">Duplex 2205 Plate</a></li>
               <li><a href="/super-duplex-2507-pipe-supplier">Super Duplex 2507</a></li>
@@ -250,7 +250,7 @@ export function SiteFooter() {
             </ul>
           </nav>
           <nav aria-label="Mild and structural steel">
-            <h4>Mild / Structural Steel</h4>
+            <h2>Mild / Structural Steel</h2>
             <ul>
               <li><a href="/ms-plate-supplier-india">MS Plate</a></li>
               <li><a href="/ms-angle-channel-supplier-vadodara">MS Angle / Channel</a></li>
@@ -286,7 +286,7 @@ export function PageLayout(props: { children: JSX.Element; active?: string; curr
                 <li style="display:flex;align-items:center;gap:0.25rem">
                   {index() > 0 && <span style="margin:0 0.3rem;color:#9ca3af" aria-hidden="true">›</span>}
                   {item.href && index() < props.breadcrumb!.length - 1
-                    ? <a href={item.href} style="color:#E8821A;text-decoration:none;font-weight:500">{item.label}</a>
+                    ? <a href={item.href} style="color:var(--amber-d);text-decoration:none;font-weight:500">{item.label}</a>
                     : <span style="color:#374151;font-weight:600" aria-current={index() === props.breadcrumb!.length - 1 ? "page" : undefined}>{item.label}</span>
                   }
                 </li>

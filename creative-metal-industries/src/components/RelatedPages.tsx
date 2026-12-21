@@ -147,7 +147,7 @@ const headingStyle = {
 const catTitleStyle = {
   "font-size": "0.82rem",
   "font-weight": "600",
-  color: "#6b7280",
+  color: "#596170",
   "text-transform": "uppercase" as const,
   "letter-spacing": "0.04em",
   "margin-bottom": "0.5rem",

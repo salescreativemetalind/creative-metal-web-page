@@ -14,10 +14,34 @@ const CONTACT_METHODS = {
   "http://wa.me/": "whatsapp",
 } as const;
 
+function optedOut() {
+  const nav = window.navigator as (Navigator & { globalPrivacyControl?: boolean }) | undefined;
+  return nav?.globalPrivacyControl === true || nav?.doNotTrack === "1";
+}
+
+export function initializeAnalytics(id: string | undefined) {
+  if (!id || optedOut()) return;
+  const w = window as Window & { dataLayer?: unknown[] };
+  w.dataLayer ??= [];
+  function queue(..._args: unknown[]) { w.dataLayer!.push(arguments); }
+  w.gtag = queue;
+  queue("js", new Date());
+  queue("config", id);
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+  document.head.appendChild(script);
+}
+
 export function trackAnalyticsEvent(eventName: string, parameters: AnalyticsParameters = {}) {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return false;
-  window.gtag("event", eventName, parameters);
-  return true;
+  if (typeof window === "undefined" || optedOut() || typeof window.gtag !== "function") return false;
+  try {
+    window.gtag("event", eventName, parameters);
+    return true;
+  } catch {
+    // Analytics must not turn an accepted enquiry into a submission error.
+    return false;
+  }
 }
 
 export function trackSuccessfulEnquiry(material: string, product: string) {

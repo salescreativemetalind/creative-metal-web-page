@@ -3,7 +3,7 @@ import { SocialImage } from "./components/SocialImage";
 import { Router, useLocation } from "@solidjs/router";
 import { FileRoutes } from "@solidjs/start/router";
 import { onCleanup, onMount, Suspense } from "solid-js";
-import { installContactIntentTracking } from "./lib/enquiry-tracking";
+import { initializeAnalytics, installContactIntentTracking } from "./lib/enquiry-tracking";
 import "./app.css";
 
 // ── Public site IDs, injected at build time ──────────────────
@@ -15,7 +15,10 @@ const GSC_VERIFICATION = import.meta.env.VITE_GSC_VERIFICATION;
 
 export default function App() {
   let removeContactTracking: undefined | (() => void);
-  onMount(() => { removeContactTracking = installContactIntentTracking(); });
+  onMount(() => {
+    initializeAnalytics(GA4_ID);
+    removeContactTracking = installContactIntentTracking();
+  });
   onCleanup(() => removeContactTracking?.());
 
   return (
@@ -30,15 +33,6 @@ export default function App() {
           {/* Set VITE_GSC_VERIFICATION in .env to emit this tag */}
           {GSC_VERIFICATION && (
             <Meta name="google-site-verification" content={GSC_VERIFICATION} />
-          )}
-
-          {/* ── Google Analytics (GA4) ────────────────────────── */}
-          {/* Set VITE_GA4_ID in .env (e.g. G-ABC1234XYZ) to enable */}
-          {GA4_ID && (
-            <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`} />
-          )}
-          {GA4_ID && (
-            <script innerHTML={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_ID}');`} />
           )}
 
           {/* ── Favicons ──────────────────────────────────────── */}
